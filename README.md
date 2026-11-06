@@ -45,3 +45,5 @@ BASE_URL=https://example.test/ npm test
 ## Scope
 
 Tests run against the live site, so keep them to public pages that don't need you to sign in. Automated sign-in may be blocked by the site's security rules. Do not book or pay for anything.
+
+Environment check - Magda

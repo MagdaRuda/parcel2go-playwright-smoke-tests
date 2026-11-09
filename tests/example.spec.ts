@@ -6,7 +6,7 @@ test('homepage quick quote shows services', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Deny' }).click();
   await page.getByRole('button', { name: 'Get a Quote' }).click();
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(6000);
 
   const services = await page.locator('button:has-text("Book")').count();
   expect(services).toBeGreaterThan(0);

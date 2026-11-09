@@ -1,45 +1,33 @@
 import { test, expect } from '@playwright/test';
+import { openHomePage, readFirstService } from './helpers/site';
 
 test.describe('Domestic order journey', { tag: '@smoke' }, () => {
-  // Runs before each test: dismiss the cookie banner whenever it appears, then open the home page
   test.beforeEach(async ({ page }) => {
-    await page.addLocatorHandler(page.locator('#CybotCookiebotDialog'), async () => {
-      await page.locator('#CybotCookiebotDialogBodyButtonDecline').click();
-    });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await openHomePage(page);
   });
 
   test('quote, book and reach Order Summary (UK to UK)', async ({ page }) => {
     let serviceName = '';
-    let priceIncVat = '';
+    let price = '';
 
-    await test.step('Get a quote from the homepage', async () => {
+    await test.step('Get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg)', async () => {
+      // All quote form fields keep their default values
       await page.getByRole('button', { name: 'Get a Quote' }).click();
       await expect(page, 'Get a Quote should open the quote results page').toHaveURL(/order-process\/quote/);
     });
 
-    await test.step('Quote results list services with prices', async () => {
-      // Popular service buttons are labelled "Book <service name>", e.g. "Book Evri ParcelShop"
-      const firstBook = page.getByRole('button', { name: /^Book / }).first();
-      await expect(firstBook, 'At least one service should have a Book button').toBeVisible({ timeout: 30_000 });
-
-      serviceName = ((await firstBook.getAttribute('aria-label')) ?? '').replace(/^Book /, '');
-      // The nearest box around the Book button that shows the price
-      const card = firstBook.locator('xpath=ancestor::div[contains(., "Inc VAT")][1]');
-      priceIncVat = (await card.innerText()).match(/(£\d+\.\d{2})\s*Inc VAT/i)?.[1] ?? '';
-
-      expect(serviceName, 'Service name should be read from the Book button').not.toBe('');
-      expect(priceIncVat, 'Quote card should show a price inc VAT').toMatch(/^£\d+\.\d{2}$/);
-    });
-
     await test.step('Book the first service - checkout shows the same service and price', async () => {
-      await page.getByRole('button', { name: /^Book / }).first().click();
+      const first = await readFirstService(page);
+      serviceName = first.serviceName;
+      price = first.price;
+      await first.bookButton.click();
+
       await expect(page).toHaveURL(/order-process\/address/);
       await expect(
         page.getByRole('button', { name: `Change service: currently ${serviceName}` }),
         'Checkout should show the service that was booked',
       ).toBeVisible();
-      await expect(page.getByText(priceIncVat).first(), 'Checkout total should match the quote price').toBeVisible();
+      await expect(page.getByText(price).first(), 'Checkout total should match the quote price').toBeVisible();
     });
 
     await test.step('Fill in sender and address details', async () => {
@@ -50,7 +38,7 @@ test.describe('Domestic order journey', { tag: '@smoke' }, () => {
       // Return address: "Use the same details as above" is ticked by default
       await page.getByRole('combobox', { name: 'Address Search' }).first().fill('M1 1AE');
       await page.getByRole('option', { name: /M1 1AE/ }).first().click();
-      await page.getByLabel('Phone Number').fill('07700900123');
+      await page.getByLabel('Phone Number').first().fill('07700900123');
 
       // Delivery address
       await page.getByLabel('Contact Name').last().fill('Receiver Test');
@@ -84,7 +72,7 @@ test.describe('Domestic order journey', { tag: '@smoke' }, () => {
       await expect(page.getByText('M1 1AE').first()).toBeVisible();
       await expect(page.getByText('EC1A 1BB').first()).toBeVisible();
       await expect(page.getByText('20 x 15 x 10cm')).toBeVisible();
-      await expect(page.getByText(priceIncVat).last(), 'Order Summary total should match the quote price').toBeVisible();
+      await expect(page.getByText(price).last(), 'Order Summary total should match the quote price').toBeVisible();
     });
   });
 });

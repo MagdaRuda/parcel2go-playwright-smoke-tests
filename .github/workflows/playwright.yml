@@ -1,12 +1,12 @@
-name: Playwright Tests
+name: Smoke tests
 on:
   push:
-    branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
 jobs:
-  test:
-    timeout-minutes: 60
+  smoke:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -17,8 +17,8 @@ jobs:
       run: npm ci
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps chromium
-    - name: Run Playwright tests
-      run: npx playwright test --project=chromium
+    - name: Run smoke tests
+      run: npx playwright test --project=chromium --grep @smoke
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:

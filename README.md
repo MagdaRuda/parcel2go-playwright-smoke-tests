@@ -47,3 +47,55 @@ BASE_URL=https://example.test/ npm test
 Tests run against the live site, so keep them to public pages that don't need you to sign in. Automated sign-in may be blocked by the site's security rules. Do not book or pay for anything.
 
 Environment check - Magda
+
+# Parcel2Go - Smoke Tests
+
+Playwright (TypeScript) smoke tests for the key customer journeys on the live Parcel2Go site, run automatically in GitHub Actions on every push.
+
+## Smoke tests
+
+**Site:** https://www.parcel2go.com/ (live)
+
+**Scope:** happy paths for the domestic and international order journeys, stopping at Order Summary, plus input validation on the international quote form. No sign-in, no terms accepted, no payment.
+
+**Tag:** all tests are tagged `@smoke`.
+
+**Test data:** fictitious only (names such as "Test Smoke", `@example.com` emails, test phone numbers 07700 900123 / 212 555 0123).
+
+**Isolation:** each test starts in a fresh browser, so the basket is always empty at the start, and the cookie banner is dismissed if it appears.
+
+| Priority | Scenario | Expected result | Why |
+|---|---|---|---|
+| P1 | Domestic: get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg) | Quote results page loads and lists services with prices and at least one "Book" button | Getting a quote is the entry point for nearly every customer. If it breaks, no orders can be placed. |
+| P1 | Domestic: book the first service from the quote results | Checkout opens on "Address Details". The chosen courier and price show in the Order Breakdown and match the quote. | Proves the quote hands over to checkout correctly. A price or service mismatch means lost revenue and lost customer trust. |
+| P1 | Domestic: complete address and parcel details with test data, continue to Order Summary | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown | Covers the full path to purchase, which has the most steps and the most risk. Stops at Order Summary because this is the live site. |
+| P1 | International: UK Mainland to USA (1 kg, 30x20x10 cm), book the first service, complete address and customs details, continue to Order Summary | Quote lists services. US address, recipient contact and customs details (description, commodity code, value) are accepted. Order Summary shows one item with the chosen courier, the US delivery address, the parcel contents and dimensions, and a total matching the quote price. | International orders have extra steps (customs, recipient contact, duties) and cost more, so failures are more costly. |
+| P2 | International quote form: dimension validation (values: empty, -5, 0, 0.5, abc) | Each invalid field is marked invalid (`aria-invalid="true"`) and the quote is not submitted (page stays on the homepage) | Stops bad data reaching quotes and couriers. Fast to run and independent of the checkout flow. |
+
+## How to run
+
+```bash
+npm ci
+npx playwright install chromium
+npx playwright test --grep @smoke
+npx playwright show-report
+```
+
+## CI
+
+The smoke suite runs in GitHub Actions on every push. Results appear on the workflow run page, and the HTML report (with traces and screenshots for failures) is uploaded as a downloadable artifact.
+
+## What the tests deliberately do not check
+
+These change often on the live site and would make tests flaky:
+
+- delivery dates and collection cut-off times
+- specific couriers or prices on the quote page (the tests book the first service and compare prices across steps instead)
+- upsell offers and the charity round-up
+
+## Known observations from exploratory testing
+
+- Invalid dimensions are shown only with a red border (`aria-invalid`). There is no error text, which is an accessibility gap.
+- Typing `0.005` into a dimension field was seen to become `5` without a warning. This needs manual confirmation before it is raised as a bug.
+- Decimal dimensions are truncated without a warning (for example `12.7` becomes `12`).
+- The prohibited-items declaration on the international Parcel Details step appeared already ticked. Worth checking whether this is the intended default.

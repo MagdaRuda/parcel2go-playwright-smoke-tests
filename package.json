@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Starter repository for the Quality Engineer practical exercise",
   "scripts": {
-    "test": "playwright test",
-    "test:headed": "playwright test --headed",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:smoke:ui": "playwright test --grep @smoke --ui",
     "report": "playwright show-report"
   },
   "type": "commonjs",

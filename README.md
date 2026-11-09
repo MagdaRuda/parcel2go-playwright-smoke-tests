@@ -71,6 +71,8 @@ Playwright (TypeScript) smoke tests for the key customer journeys on the live Pa
 | P1 | Domestic: complete address and parcel details with test data, continue to Order Summary | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown | Covers the full path to purchase, which has the most steps and the most risk. Stops at Order Summary because this is the live site. |
 | P1 | International: UK Mainland to USA (1 kg, 30x20x10 cm), book the first service, complete address and customs details, continue to Order Summary | Quote lists services. US address, recipient contact and customs details (description, commodity code, value) are accepted. Order Summary shows one item with the chosen courier, the US delivery address, the parcel contents and dimensions, and a total matching the quote price. | International orders have extra steps (customs, recipient contact, duties) and cost more, so failures are more costly. |
 | P2 | International quote form: dimension validation (values: empty, -5, 0, 0.5, abc) | Each invalid field is marked invalid (`aria-invalid="true"`) and the quote is not submitted (page stays on the homepage) | Stops bad data reaching quotes and couriers. Fast to run and independent of the checkout flow. |
+| P2 | Accessibility: quote form fields and buttons on both tabs have names screen readers can read (axe, label and ARIA rules) | No accessibility violations reported for the quote form | Customers using screen readers must be able to get a quote. Catches a removed label or broken ARIA early. |
+| Known issue | Quote tabs point to panels that don't exist (`aria-controls`) | Marked `test.fail()`: expected to fail today, flagged automatically when fixed | Documents a real accessibility bug without making CI red |
 
 ## How to run
 
@@ -80,6 +82,7 @@ npx playwright install chromium
 npx playwright test --grep @smoke
 npx playwright show-report
 ```
+Run only the accessibility checks: `npx playwright test --grep "@a11y"`
 
 ## CI
 

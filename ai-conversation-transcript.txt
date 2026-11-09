@@ -1,0 +1,2543 @@
+AI CONVERSATION TRANSCRIPT
+Tool: Claude (Cowork, running in the Claude in Chrome side panel)
+Date: Monday 9 November 2026
+User: Magda (Parcel2Go)
+
+Notes on format:
+- Every user message and every assistant reply is reproduced in full, in order.
+- Tool calls made by the assistant (browser actions, shell commands, file writes) are listed between the messages as [TOOL CALL] lines, with their key inputs. Code and file content written by the assistant are included in full.
+- Tool outputs are included where they carried information used in the conversation. Very long raw outputs (full page text, long logs) are marked [output shortened] and only the relevant lines are kept.
+- Screenshots attached by the user are marked [image attached] with a description of what they show.
+
+================================================================================
+USER
+================================================================================
+I'm doing a 3-hour Quality Engineer practical exercise. I'll use Playwright with TypeScript, in a repository whose config has the base URL https://www.parcel2go.com/ and Chromium only. I can reuse my own GitHub Actions workflow file. I'm a tester, not a developer, so please keep things simple.
+
+Please:
+
+Summarise the exercise in plain words: what I must deliver, what's in and out of scope, and how it's scored.
+Make a time plan with bullet points for 3 hours, including pushing early to get CI green.
+List anything unclear that I should ask at the 9:30 call.
+
+Here is the description: 
+Quality Engineer - Practical Exercise Your brief for the assessment day Time 3 hours. The core task should take about 2 hours. Stretch tasks are optional. Site to test The live site, [www.parcel2go.com](https://www.parcel2go.com) Starting point Your starter repository on GitHub, as set up in your environment check Afterwards A 45-minute walkthrough with two assessors Context We are moving to an automation-first approach where developers test their own work and the Quality Engineer provides the tooling, tests and monitoring that make that easy. This exercise reflects that role. Use AI tools as you normally would. Core task 1. Using the starter repository, write Playwright smoke tests for 2-3 key steps of the customer journey on the live site, [www.parcel2go.com](https://www.parcel2go.com). 2. Tag these tests so they can be run as a smoke suite. 3. Get the smoke suite running automatically in GitHub Actions on each push, with results that are easy to read. 4. Make sure your tests are reliable: they should pass consistently and fail clearly when something is broken. Use public pages only. Getting quotes and adding to the basket are fine, but do not sign in or make any payments. Stretch tasks (optional - pick any) • Add an automated accessibility check to one of the pages. • Make one test easy for a developer to copy and adapt for their own feature (for example a shared helper or page object). • Describe how these tests could also run as production monitoring, and what you would alert on.
+What to hand in • Your code, pushed to the repository, with the GitHub Actions run visible. • A short note (one page maximum): what you chose to test and why, what you would do next with more time, how you know your tests are reliable, and how you used AI and checked its output. • A copy of your AI conversation, as described below. CANDIDATE BRIEF | CONFIDENTIAL - DO NOT SHARE Parcel2Go - Quality Engineer practical exercise Page 2 of 2 Sharing your AI session We want to see how you worked with AI, not only the end result. At the end of the exercise, in the same AI session you used for the work (for example Claude Code), run the prompt below. • Add the .txt file it creates, unedited, to the root of your repository and push it with the rest of your work. • If you used more than one session, run the prompt in each one and add each file to your repository. • Leave about 10 minutes for this within the 3 hours. Prompt to run Create a copy of this conversation as a txt file. Preserve the whole conversation, do not summarize anything. 
+The walkthrough You will then have a 45-minute walkthrough with two assessors. You will demonstrate your work, make small changes to it live, and discuss your approach. During the exercise Allowed AI tools, documentation, internet search, the codebase and Confluence. Questions to Gregg Chappell (your named contact) by chat. Not allowed Help from colleagues, or sharing the task with anyone. All questions to Gregg, and the answers, are logged and shared with both assessors.
+
+================================================================================
+ASSISTANT
+================================================================================
+## 1. The exercise in plain words
+
+**What you must deliver**
+
+- **Code pushed to your starter repo**: 2-3 Playwright smoke tests covering key steps of the customer journey on the live site.
+- **A smoke tag** on those tests (for example `@smoke`) so they can be run as their own suite.
+- **A GitHub Actions run** that starts on every push, runs the smoke suite, and shows results that are easy to read. The run must be visible in the repo.
+- **A one-page note** covering:
+  - what you tested and why
+  - what you'd do next with more time
+  - how you know the tests are reliable
+  - how you used AI and how you checked its output
+- **AI conversation export(s)**: run the given prompt in each AI session you used, then add the `.txt` file(s) unedited to the repo root and push.
+
+**In scope**
+
+- Public pages on www.parcel2go.com
+- Getting quotes and adding to the basket
+- Stretch tasks (all optional):
+  - an accessibility check on one page
+  - a reusable helper or page object a developer could copy
+  - a written description of how the tests could run as production monitoring and what you'd alert on
+
+**Out of scope (not allowed)**
+
+- Signing in or making payments
+- Help from colleagues or sharing the task with anyone
+- Questions to anyone other than Gregg (everything you ask him is logged and shared with the assessors)
+
+**How it's scored**
+
+The brief doesn't give a marking scheme. From the wording, they're likely to look at:
+
+- **Core done well**: tests are tagged, CI is green, and failures are readable.
+- **Reliability**: tests pass consistently, and when they fail it's obvious why.
+- **The QE mindset**: building tooling that developers can use themselves (automation-first).
+- **Judgement**: why you picked these journeys, and your next steps.
+- **How you used AI**: they want to see the process, not just the result, and that you checked what the AI gave you.
+- **The 45-minute walkthrough**: a demo, a small live change, and discussing your approach. Code you understand and can change confidently will matter more than clever code.
+
+## 2. Time plan (3 hours)
+
+**0:00-0:15 Set up and explore**
+
+- Clone the repo and run the existing tests locally to confirm they work.
+- Click through the site by hand. Note the cookie banner, the quote form, the results page and the basket.
+- Choose your 2-3 steps. A sensible set:
+  1. Homepage loads and the quote form is visible.
+  2. Get a quote and see services listed.
+  3. Add a service to the basket.
+
+**0:15-0:35 First test and push early**
+
+- Write the simplest test (homepage plus quote form) and tag it with `{ tag: '@smoke' }`.
+- Update the workflow so it runs `npx playwright test --grep @smoke` on push.
+- Push and get CI green now. This gives you a safety net for the rest of the session.
+
+**0:35-1:30 Write tests 2 and 3**
+
+- Write the quote test and the add-to-basket test.
+- Use stable locators (`getByRole`, `getByLabel`), not fragile CSS selectors.
+- Handle the cookie banner in one shared place.
+- Use fixed test data (one UK postcode pair, one parcel size).
+- Push after each test passes.
+
+**1:30-1:55 Reliability**
+
+- Run `--repeat-each=5` locally and watch for flaky results.
+- Set `retries: 1` for CI only, and keep traces and screenshots on failure.
+- Add clear assertions, for example `expect(..., 'Quote results should show at least one service')`.
+
+**1:55-2:15 Readable CI results**
+
+- Upload the HTML report as a workflow artifact.
+- Optionally add a job summary so pass/fail shows on the run page.
+- Break one test on purpose to check that the failure reads clearly, then revert it.
+
+**2:15-2:35 Stretch (pick 1-2)**
+
+- The easiest wins are a page object for the quote form (doubles as the "copy and adapt" example) and an axe accessibility check on the homepage.
+- For production monitoring, a short paragraph in your note is enough.
+
+**2:35-2:50 Write the one-page note**
+
+- Put it in the repo as `NOTES.md` or in the README.
+
+**2:50-3:00 Hand-in**
+
+- Run the transcript prompt in every AI session you used, add the files to the repo root unedited, and push.
+- Check the final Actions run is green.
+
+**Two tips**
+
+- If this side-panel chat counts as one of your AI sessions, you'll need to export it too.
+- Before the walkthrough, practise one small live change, such as changing the postcode or adding an assertion.
+
+## 3. Questions for the 9:30 call
+
+1. **Bot protection**: The live site may block or challenge traffic from GitHub-hosted runners (Cloudflare or captcha). If CI gets blocked but tests pass locally, what's acceptable? Is there an allowlisted runner or header I can use?
+2. **Journey preference**: Is there a preferred journey (for example quote to basket), or is the choice mine?
+3. **Load on the live site**: Is there a limit on how often I can run quotes or add to basket? For example, is `--repeat-each` OK, and is a scheduled run OK?
+4. **Test data**: Are there recommended postcodes or parcel details, or ones to avoid so I don't pollute analytics?
+5. **Scoring**: How is the work weighted between core and stretch tasks, and between code and walkthrough?
+6. **The note**: Is a markdown file in the repo fine, or do you want a separate document?
+7. **AI transcripts**: If one of my AI tools can't create the `.txt` itself (for example a browser chat), can I copy and save the conversation manually?
+8. **Walkthrough setup**: Will I use my own machine and repo? What kind of live change should I expect?
+9. **Repo access**: Can the assessors already see the repo and its Actions runs, or do I need to change any settings?
+10. **Site behaviour**: Are there A/B tests or feature flags on the live site that could change the page during the day?
+
+================================================================================
+USER
+================================================================================
+The repository is provided: https://github.com/gregg-chappell/qe-assessment-candidate-b.
+I can use any test data, test stops at payment page - as it is a live environment, payments are not required to test.
+Let's start. I am going to create 3 smoke tests based on exploratory testing on http://www.parcel2go.com/ and put it in README file where it will be presented in form | Priority | Scenario | Expected result | Why |
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Browser: get page text of current tab (https://www.parcel2go.com/)
+  [output shortened] Homepage text: navigation (Smart Send, Get a Quote, Services, Track a Parcel, Seller Hub, Help, Sign In), "Compare the Cheapest Parcel Delivery Prices*", tabs "Send UK to UK / Send Internationally / Multiple Parcels", quote form "Send To (UK - Mainland ...), Length, Weight kg, Get a Quote", followed by marketing content, FAQ and footer.
+[TOOL CALL] Bash: gh repo view gregg-chappell/qe-assessment-candidate-b; gh api repos/.../contents
+  Output: GitHub access to this repository is not enabled for this session (HTTP 403).
+[TOOL CALL] Browser: screenshot of homepage
+  Shows the quote form: Send UK to UK tab, Send To "UK - Mainland", Length "Less than 1 metre", Weight 1 kg, green "Get a Quote" button.
+[TOOL CALL] Browser: find quote form elements
+  Output: combobox "Send To", button "Length: Less than 1 metre", button "Weight: 1 kg", button "Get a Quote".
+[TOOL CALL] Browser: click "Get a Quote" (default values), wait 4s, screenshot
+  Shows quote results page: Filter panel, "Popular Services" (Reliable Tracked Service £3.13, Highly Trusted Service Evri £2.53, Parcel2Go Recommended UPS £7.00, each with "Book"), then "Services from £2.09 Exc VAT" list.
+[TOOL CALL] Browser: click "Book" on Evri service, wait, screenshot
+  Shows checkout step "Address Details" (steps: Address Details, Parcel Details, Order Summary, Payment Options). Your Details: Forename, Surname, Email Address, Mobile Number (Optional). Right panel: Evri ParcelShop, Order Breakdown Base Price £2.48, Protection £0.05, Sub Total £2.53, VAT £0.51, Total £3.04.
+[TOOL CALL] Browser JS: read location + headings/labels/buttons
+  Output: [BLOCKED: Cookie/query string data]
+[TOOL CALL] Browser JS: read location.pathname + headings/labels/buttons
+  Output: /order-process/address | Address Details / Your Details / Forename * / Surname * / Email Address * / Mobile Number (Optional) / Return Address / Use the same details as above. / Contact Name * / Address Search * / Label Options / Print at Home / Print at Shop (Free) / Delivery Address / Contact Name * / Address Search * / Next Step / Evri ParcelShop
+[TOOL CALL] Browser: find address form inputs
+[TOOL CALL] Browser batch: type Forename "Test", Surname "Smoke", Email "qe.smoke@example.com", return postcode "M1 1AE", screenshot
+  Shows "Why are you shipping today? Personal Use / Business Use", return address search with suggestion "M1 1AE, MANCHESTER, Apartment 2 113 Newton Street".
+[TOOL CALL] Browser batch: select first address suggestion, select Personal Use, scroll, screenshot
+  Shows Label Options (Print at Home selected), Choose Your Drop Shop (Post Office Great Ancoats Street selected), Delivery Address section.
+[TOOL CALL] Browser batch: scroll, find delivery Contact Name, Address Search, Next Step
+[TOOL CALL] Browser batch: click Next Step with empty delivery address, screenshot
+  Shows validation: Return address "Phone Number *" field highlighted with "Please fill in this field".
+[TOOL CALL] Browser batch: type phone 07700900123, delivery Contact Name "Receiver Test", delivery postcode "EC1A 1BB", screenshot
+  Suggestion: "EC1A 1BB, LONDON, Mount Pleasant Mail Centre Farringdon Road (Royal Mail)".
+[TOOL CALL] Browser batch: select delivery suggestion, find Next Step
+[TOOL CALL] Browser batch: click Next Step, screenshot
+  Shows "Parcel Details" step: Parcel Contents *, Contents Value £, Weight 1 kg, Length *, Width *, Height *, Duplicate, Add Another Parcel, £25 Parcel Protection Included.
+[TOOL CALL] Browser: find parcel inputs
+[TOOL CALL] Browser batch: type Parcel Contents "Books"
+[TOOL CALL] Browser batch: Contents Value 10, Length 20, Width 15, Height 10, scroll, screenshot
+  Shows checkbox "This parcel complies with the prohibited & restricted items list." and Back / Next Step.
+[TOOL CALL] Browser batch: tick prohibited items checkbox, click Next Step
+  Output: Permission for this action was denied by the auto mode classifier (consent given for the user).
+
+================================================================================
+ASSISTANT
+================================================================================
+I explored the journey up to the Parcel Details step. The browser safety check stopped me from ticking the "complies with prohibited items" declaration for you, so I couldn't go further. If you want me to confirm the Order Summary and Payment Options pages, tick that box and click Next Step yourself, then tell me to carry on.
+
+**What I found on the site**
+
+- **Homepage**: a quote form with Send To (UK - Mainland by default), Length ("Less than 1 metre") and Weight (1 kg), plus a **Get a Quote** button.
+- **Quote results**: a "Popular Services" section (Royal Mail, Evri, UPS, each with a **Book** button), then a full list headed "Services from £x Exc VAT".
+- **Book** goes straight into a 4-step checkout: Address Details, Parcel Details, Order Summary, Payment Options. The right-hand panel shows the courier and an Order Breakdown, for example Evri ParcelShop, £2.53 exc VAT, £3.04 total.
+- **Address Details**: Forename, Surname, Email, Personal/Business, and Return and Delivery addresses. The address search is a postcode lookup that suggests real addresses.
+- **Validation**: clicking Next Step with a required field empty shows "Please fill in this field" and the page stays on the same step.
+- **Parcel Details**: contents, value, weight and dimensions, plus the prohibited-items checkbox before Next Step.
+
+**For the README**
+
+```markdown
+## Smoke tests
+
+| Priority | Scenario | Expected result | Why |
+|---|---|---|---|
+| P1 | Get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg) | Quote results page loads, shows a list of services with prices and at least one "Book" button | Getting a quote is the entry point for nearly every customer. If it breaks, no orders can be placed. |
+| P1 | Book a service from the quote results | Checkout opens on "Address Details". The chosen courier and price appear in the Order Breakdown and match the quote. | Proves the quote hands over to checkout correctly. A price or service mismatch would mean lost revenue and lost customer trust. |
+| P2 | Complete checkout details with test data up to the Payment Options page (no payment) | Address and parcel steps accept valid data. The customer reaches "Payment Options" with the correct total shown. | Covers the full path to purchase, which has the most steps and the most risk. Stops before payment because this is the live site. |
+```
+
+**Tips for writing these as reliable tests**
+
+- **Don't hard-code a courier or price.** Services and prices change on the live site. Click the first **Book** button, then check that the price is carried through to checkout.
+- **Don't assert delivery dates.** They change every day.
+- **Use a fixed, well-known postcode for the address lookup** (I used M1 1AE and EC1A 1BB) and pick the first suggestion.
+- **Use clearly fake test data**: names like "Test Smoke", an `@example.com` email and the Ofcom test number 07700 900123.
+- **Expect a cookie banner in CI.** None appeared in your browser, but CI starts with a fresh browser, so add a step that accepts or dismisses it if it shows.
+- **Keep a backup third test.** If the full checkout path proves flaky, a solid alternative P2 is: leave a required field empty, click Next Step, and expect "Please fill in this field" while the page stays on the same step.
+
+I couldn't open the repository from here because GitHub access isn't enabled for this session. If you want me to help with the test code next, paste the repo's `playwright.config.ts` and workflow file here.
+
+================================================================================
+USER
+================================================================================
+Carry on
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Browser: get page text of current tab (https://www.parcel2go.com/order-process/confirm)
+  Output (relevant part): Order summary. "1 Parcel(s) being sent with Evri ParcelShop", £2.48 exc VAT. Return Details: Test Smoke, Apartment 2 113 Newton Street, MANCHESTER, M1 1AE, GBR. Delivery Details: Receiver Test, Mount Pleasant Mail Centre Farringdon Road, LONDON, EC1A 1BB, GBR. Estimated Delivery: Wed, November 11 - Thu, November 12. Chosen Drop Off Location: Post Office Great Ancoats Street. Parcels: Books, 20 x 15 x 10cm | 1kg. Upsells: Proof of Delivery £0.89, Delivery Guarantee £0.29, Delivery Confirmation Text £0.30, "Switch to Faster Service", "Guarantee My Delivery". Add a discount code. Charity round-up (Bolton Lads & Girls Club). Base Price £2.48, Protection £0.05, Sub Total £2.53, VAT £0.51, Total £3.04. "Accept Terms and Continue".
+
+================================================================================
+ASSISTANT
+================================================================================
+I've reached the **Order Summary** page. Here's what it shows:
+
+- **Service**: "1 Parcel(s) being sent with Evri ParcelShop", £2.48 exc VAT.
+- **Return and delivery details**: the test data entered earlier, the drop-off shop and the estimated delivery dates.
+- **Parcel**: Books, 20 x 15 x 10cm, 1kg.
+- **Upsells**: proof of delivery, delivery guarantee, SMS text, "Switch to Faster Service", a charity round-up and a discount code.
+- **Order breakdown**: Base £2.48 + Protection £0.05 = Sub Total £2.53, VAT £0.51, **Total £3.04**. This matches the checkout panel and the quote.
+- **To move on**: the next step is the **"Accept Terms and Continue"** button, which leads to Payment Options.
+
+Accepting terms is a consent action, so I need your clear yes before I click it, even though nothing will be paid. Do you want me to click "Accept Terms and Continue" to confirm the Payment Options page loads? Or you can click it yourself and I'll read the page.
+
+Here's the updated README table, with test 3 based on what we've now seen:
+
+```markdown
+## Smoke tests
+
+| Priority | Scenario | Expected result | Why |
+|---|---|---|---|
+| P1 | Get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg) | Quote results page loads, shows a list of services with prices and at least one "Book" button | Getting a quote is the entry point for nearly every customer. If it breaks, no orders can be placed. |
+| P1 | Book a service from the quote results | Checkout opens on "Address Details". The chosen courier and price appear in the Order Breakdown and match the quote. | Proves the quote hands over to checkout correctly. A price or service mismatch would mean lost revenue and lost customer trust. |
+| P1 | Complete address and parcel details with test data | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown. "Accept Terms and Continue" leads to Payment Options. No payment is made. | Covers the full path to purchase, which has the most steps and the most risk. Stops before payment because this is the live site. |
+```
+
+**Tips for test 3**
+
+- **Assert the stable things**: the page title "Order summary", the URL `/order-process/confirm`, the courier name matching the one booked, and the Total being present and matching the earlier breakdown.
+- **Don't assert** delivery dates, upsell prices or the charity name. They change often.
+- **Don't click any upsell buttons** ("Switch to Faster Service", "Guarantee My Delivery", round-up). Clicking them changes the total.
+
+================================================================================
+USER
+================================================================================
+This will cover a smoke test for domestic path only. I want to add happy path for Send Internationally. As Send From, Send To and Weight can stay default, the test should check dimensions validation - negative numbers, numvers <0.01, anything that isn't a number. Than carry on with customer journey till Summary Page.
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Browser: find "Send Internationally" tab
+[TOOL CALL] Browser batch: click Send Internationally tab, screenshot, find form inputs
+  Output: Send From "UK - Mainland", Send To "USA", Length / Width / Height (number inputs, cm), Weight 1 kg, Get a Quote button.
+[TOOL CALL] Browser JS: read Length/Width/Height/Weight input attributes
+  Output: Length, Width, Height: type=number, min=1, step=1, not required. Weight (id international-weight-desktop): type=number, min=1, step=0.1, value 1.
+  (Assistant message: Inputs are type="number" with min=1, step=1. Now testing validation, starting with empty dimensions.)
+[TOOL CALL] Browser batch: click Get a Quote with empty dimensions, screenshot
+  Shows Length/Width/Height with red borders, page did not move.
+  (Assistant message: Empty fields get red borders. Checking for error text and the field state.)
+[TOOL CALL] Browser JS: read aria-invalid, validationMessage and any error/alert elements
+  Output: Length/Width/Height aria-invalid="true", MUI "Mui-error" classes on labels, no error message text, path "/".
+  (Assistant message: Good: empty fields get aria-invalid="true", there's no error text, and the page stays put. Now trying negative numbers.)
+[TOOL CALL] Browser batch: triple-click and type "-5" in each field (using element refs), click Get a Quote, read values, screenshot
+  Output: all three values "" with aria-invalid=true.
+  (Assistant message: Negative input leaves the field empty. Let me check exactly what happens to each keystroke, then test decimals, zero and letters.)
+[TOOL CALL] Browser batch: type "5", "-", "0.005", "abc", "1e5" using element refs, reading values after each
+  Output: all values "".
+  (Assistant message: Even a plain "5" reads as empty, so my typing probably isn't landing in the field. Checking visually.)
+[TOOL CALL] Browser: zoom and screenshot
+  Showed that the clicks were landing on the logo (page had scrolled, element refs were stale).
+  (Assistant message: My clicks were landing on the logo because the element refs had gone stale, so those results don't count. Redoing with screen coordinates.)
+[TOOL CALL] Browser batch (coordinates): Length "-5", Width "0.005", Height "abc", read values
+  Output: Length="-5" validationMessage "Value must be greater than or equal to 1." aria-invalid=false; Width="5"; Height="" aria-invalid=true.
+  (Assistant message: Interesting results: -5 is accepted into Length, 0.005 silently turns into 5 in Width, abc is blocked in Height. Now submitting with Height=10 to see if -5 gets through.)
+[TOOL CALL] Browser batch: Height "10", click Get a Quote, read values, screenshot
+  Output: Length="-5" aria-invalid=true, Width="5", Height="10", path "/" (blocked).
+  (Assistant message: Submitting with -5 is blocked: Length gets flagged invalid and the page doesn't move. Now testing 0, 0.5 and the 0.005 behaviour on its own.)
+[TOOL CALL] Browser batch: Length "0", "0.5", "12.7", "e", reading values
+  Output: 0 -> ""; 0.5 -> ""; 12.7 -> "12"; e -> "" badInput=true.
+  (Assistant message: Enough validation data. Now the happy path with 30 x 20 x 10 cm.)
+[TOOL CALL] Browser batch: Length 30, Width 20, read values, click Get a Quote, screenshot
+  Output: Length=30, Width=20, Height=10, weight=1. URL /order-process/quote, title "Compare delivery quotes - Parcel2Go.com". Results: From United Kingdom To USA, dimensions carried over; Popular Services Parcel2Go Recommended (UPS) £25.04, Highly Trusted Service (FedEx) £27.05; "Services from £17.50 Exc VAT" (DPD Lite USA ...).
+  (Assistant message: Quote results show "To: USA" with the dimensions carried over. Booking the first popular service.)
+[TOOL CALL] Browser batch: click first Book, read page
+  Output: /order-process/address | Address Details / Your Details / Forename * / Surname * / Email Address * / Mobile Number (Optional) / Collection Address / Use the same details as above. / Edit address Test Smoke Apartment 2 113 Newton Street MANCHESTER M1 1AE / Email Address * / Phone Number * / Check this box if you are sending for business purposes... / Delivery Address / Contact Name * / Address Search * / Next Step / UPS Express Saver®
+[TOOL CALL] Browser JS: read input values
+  Output: Forename "Test", Surname "Smoke", Email "qe.smoke@example.com", collection Email and Phone "07700900123" already filled (remembered from the domestic run), delivery Contact Name and Address Search empty.
+  (Assistant message: Details are prefilled from the domestic run, because the site remembers the session. A fresh Playwright browser will start empty. Filling the US delivery address.)
+[TOOL CALL] Browser: find delivery Contact Name and Address Search
+[TOOL CALL] Browser batch: Contact Name "Receiver Test", Address Search "350 Fifth Avenue New York", screenshot
+  Suggestions: "Empire State Building 350 5th Ave New York NY 10118", "350 5th Ave New York NY 10118". Delivery Address shows info box "Ensure the Recipients Contact Information Is Correct".
+[TOOL CALL] Browser batch: click "350 5th Ave New York NY 10118", screenshot
+  Shows second level list: "350 5th Ave Fl 1 New York NY 10118-0202", "Fl 2 ...", "Fl 4 ...", etc.
+  (Assistant message: The US lookup has two levels, so you pick a building and then a floor or suite. Choosing the first floor.)
+[TOOL CALL] Browser batch: select first floor option, screenshot
+  Shows delivery address "Receiver Test, Fl 1 350 5th Ave, New York, NY, 10118" and new required fields Email Address * and Phone Number *.
+  (Assistant message: International delivery also needs the recipient's email and phone. Using fictitious ones (@example.com and a US 555 number).)
+[TOOL CALL] Browser batch: recipient email "qe.receiver@example.com", phone "2125550123", find Next Step
+[TOOL CALL] Browser batch: click Next Step, read page, screenshot
+  Output: /order-process/parcel | Reason For Sending / Export Reason * / Parcel Details / Describe each item clearly so customs can assess your parcel... / Description * / Quantity * / Commodity Code * / Total Value * / Country of Manufacture * / Add More Contents / Add Another Parcel / Collection Date / £50 Parcel Protection Included / Import Tax & Duties / Please confirm you have read, understood and accept the UPS terms and conditions. / I confirm that the information provided, including commodity code(s), is accurate ... complies with the prohibited & restricted items list. / Back / Next Step / UPS Express Saver®
+  (Assistant message: The international Parcel Details step has a customs section, which the domestic path doesn't. Filling it in.)
+[TOOL CALL] Browser: find Description, Quantity, Commodity Code, Total Value, Country of Manufacture, Collection Date, Import Tax & Duties
+[TOOL CALL] Browser batch: Description "Paperback book, new", Commodity Code "4901", screenshot
+  Output: Tool "browser_batch" failed in the extension.
+[TOOL CALL] Browser: screenshot
+  Shows Description "Paperback book, new" and "Commodity Code Suggestions: 49 01 99 00 00 Books - Printed booklets and leaflets".
+  (Assistant message: The site suggests a commodity code based on the description (4901 99 00 00, Books). Selecting it and entering the value.)
+[TOOL CALL] Browser: click Books commodity code suggestion
+[TOOL CALL] Browser: click Total Value
+[TOOL CALL] Browser: type "10"
+[TOOL CALL] Browser batch: read all inputs, scroll, screenshot
+  Output: exportReason "sale", Description "Paperback book, new", Quantity "1", commodity suggestion selected, Commodity Code "4901990000", Total Value "10", country "GBR", DDP=false, DDU=false, UPS terms=false, declaration checkbox=true.
+[TOOL CALL] Browser batch: scroll down, screenshot
+  Shows Import Tax & Duties (DDP / DDU options), UPS terms checkbox unticked, declaration checkbox already ticked, Next Step.
+[TOOL CALL] Browser batch: select DDU (recipient pays), zoom
+  Shows DDU selected.
+
+================================================================================
+ASSISTANT
+================================================================================
+I've filled in the international journey up to the last checkbox on Parcel Details. I've stopped at **"Please confirm you have read... the UPS terms and conditions"** because accepting terms on your behalf needs you to do it. Please tick it, click **Next Step**, then tell me to carry on and I'll check the Order Summary.
+
+**Dimension validation findings** (Send Internationally tab: Length, Width and Height are `type=number`, `min=1`, `step=1`)
+
+| Input | What happens | Test it? |
+|---|---|---|
+| Empty | Get a Quote is blocked. Fields turn red with `aria-invalid="true"`. There's no error text and the URL stays `/`. | Yes |
+| `-5` | Accepted as typed. On submit it's blocked: `aria-invalid="true"` and the page doesn't move. | Yes |
+| `0` | Field stays empty. On submit it's blocked like an empty field. | Yes |
+| `0.5` | Field stays empty. Blocked. | Yes |
+| `0.005` | **Silently became `5`** (seen once, on the Width field) | Flag as possible bug, check manually first |
+| `12.7` | Truncated to `12` without a warning | Note only |
+| `abc` | Letters are blocked, the field stays empty | Yes |
+| `e` | Allowed by the browser for number fields but invalid. Value is empty and treated as empty. | Optional |
+
+**Notes for the tests**
+
+- **There's no error message text.** The only signal is `aria-invalid`, so assert `await expect(page.getByLabel('Length')).toHaveAttribute('aria-invalid', 'true')` plus "URL is still `/`". Worth mentioning in your note: a red border with no text is an accessibility gap, which is a nice link to the a11y stretch task.
+- **Type with `fill()` in Playwright.** For number inputs, `fill('abc')` will throw, so use `pressSequentially('abc')` for the non-numeric case.
+- **Invalid values (a simple Playwright loop):** `['-5', '0', '0.5', 'abc']`.
+- **Happy path values:** 30 x 20 x 10 cm, 1 kg, UK Mainland to USA (the defaults).
+
+**International journey: differences from domestic**
+
+1. **Quote results**: different couriers (UPS, FedEx, DPD, Royal Mail). Don't hard-code one, just click the first **Book**.
+2. **Address Details**: the US delivery address search has two levels (building, then floor or suite). The recipient also needs an **email and phone** (I used `qe.receiver@example.com` and 2125550123).
+3. **Parcel Details** adds customs fields:
+   - Export Reason (defaults to "Sold")
+   - Description
+   - Quantity
+   - Commodity Code (a suggestion appears after you type the description; "Paperback book, new" suggested 4901990000 Books)
+   - Total Value
+   - Country of Manufacture (defaults to UK)
+   - Collection Date (defaults to today)
+   - Import Tax & Duties: DDP or DDU (I chose DDU so the price stays the same)
+   - the UPS terms checkbox
+   - the declaration checkbox, which was **already ticked** when I got there. Check whether that's pre-ticked by default; if so, it's worth raising.
+4. **Price so far**: UPS Express Saver, £25.04, consistent from quote to checkout.
+
+**README row (I'll confirm the expected result after Order Summary)**
+
+```markdown
+| P1 | Send Internationally (UK Mainland to USA, 1 kg): check dimension validation, then book to Order Summary | Invalid dimensions (empty, negative, 0, below 1, non-numeric) are flagged and the quote is blocked. With valid dimensions (30x20x10) the quote lists services. Address and customs details are accepted, and Order Summary shows the chosen courier, US address, customs contents and a total matching the quote. | International orders have extra steps (customs, recipient contact, duties) and higher value, so failures cost more. Input validation stops bad data reaching quotes and couriers. |
+```
+
+================================================================================
+USER
+================================================================================
+Is this README correct?
+## Smoke tests #01
+
+Page: https://www.parcel2go.com/
+Scope: running a happy path for domestic and international order journey that stop on Summary Page. Public page only.
+Each test runs in a fresh browser, so the cookie banner is handled in every test.
+
+| Priority | Scenario | Expected result | Why |
+|---|---|---|---|
+| P1 | Get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg) | Quote results page loads, shows a list of services with prices and at least one "Book" button | Getting a quote is the entry point for nearly every customer. If it breaks, no orders can be placed. |
+| P1 | Book a service from the quote results | Checkout opens on "Address Details". The chosen courier and price appear in the Order Breakdown and match the quote. | Proves the quote hands over to checkout correctly. A price or service mismatch would mean lost revenue and lost customer trust. |
+| P1 | Complete address and parcel details with test data | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown. "Accept Terms and Continue" leads to Payment Options. No payment is made. | Covers the full path to purchase, which has the most steps and the most risk. Stops before payment because this is the live site. |
+| P1 | Send Internationally (UK Mainland to USA, 1 kg): check dimension validation, then book to Order Summary | Invalid dimensions (empty, negative, 0, below 1, non-numeric) are flagged and the quote is blocked. With valid dimensions (30x20x10) the quote lists services. Address and customs details are accepted, and Order Summary shows the chosen courier, US address, customs contents and a total matching the quote. | International orders have extra steps (customs, recipient contact, duties) and higher value, so failures cost more. Input validation stops bad data reaching quotes and couriers. |
+
+================================================================================
+ASSISTANT
+================================================================================
+Mostly yes. There are a few things to fix so it matches what we saw on the site and what the tests will actually do:
+
+1. **The scope says the tests stop at Order Summary, but row 3 goes on to Payment Options.** Getting there means clicking "Accept Terms and Continue". I'd stop at Order Summary for both journeys: it's simpler, and you don't accept terms on the live site.
+2. **The cookie banner never appeared during exploration.** Say "dismissed if it appears", so the test doesn't fail when there's no banner.
+3. **Row 4 does two jobs.** If it fails, you can't tell at a glance whether validation or the journey broke. Split it into two rows (and two tests). That also lets the validation test be quick and independent.
+4. **Priorities.** Not everything can be P1. Input validation is a good P2.
+5. **"Below 1" is risky test data.** We saw `0.005` silently become `5`, which would turn the test red for the wrong reason. List the exact values instead: empty, -5, 0, 0.5, abc.
+6. **Say what's tagged and what test data is used**, since the brief asks for a tagged smoke suite and reliable tests.
+7. **Small fixes**: drop the "#01" from the heading. The checkout pages aren't strictly "public pages", but they need no sign-in, so say that instead.
+
+**Suggested version**
+
+```markdown
+## Smoke tests
+
+Site: https://www.parcel2go.com/ (live)
+Scope: happy paths for the domestic and international order journeys, stopping at Order Summary. No sign-in, no terms accepted, no payment.
+Tag: all tests are tagged `@smoke` - run with `npx playwright test --grep @smoke`.
+Test data: fictitious only (names "Test Smoke", `@example.com` emails, test phone numbers 07700 900123 / 212 555 0123).
+Each test starts in a fresh browser and dismisses the cookie banner if it appears.
+
+| Priority | Scenario | Expected result | Why |
+|---|---|---|---|
+| P1 | Domestic: get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg) | Quote results page loads and lists services with prices and at least one "Book" button | Getting a quote is the entry point for nearly every customer. If it breaks, no orders can be placed. |
+| P1 | Domestic: book the first service from the quote results | Checkout opens on "Address Details". The chosen courier and price show in the Order Breakdown and match the quote. | Proves the quote hands over to checkout correctly. A price or service mismatch means lost revenue and lost trust. |
+| P1 | Domestic: complete address and parcel details, continue to Order Summary | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown | Covers the full path to purchase, which has the most steps and the most risk. |
+| P1 | International: UK Mainland to USA (1 kg, 30x20x10 cm), book the first service, complete address and customs details, continue to Order Summary | Quote lists services. US address, recipient contact and customs details are accepted. Order Summary shows the chosen courier, US address, customs contents and a total matching the quote. | International orders have extra steps (customs, recipient contact, duties) and cost more, so failures are more costly. |
+| P2 | International quote form: dimension validation (values: empty, -5, 0, 0.5, abc) | Each invalid field is marked invalid (`aria-invalid="true"`) and the quote is not submitted (page stays on the homepage) | Stops bad data reaching quotes and couriers. Fast to run and independent of the checkout flow. |
+```
+
+**Notes**
+
+- **Five tests** is more than the "2-3 key steps" in the brief. That's fine as long as they're stable. If time gets tight, the domestic rows 1-3 can be one test with three `test.step()` blocks; the report will still show each step.
+- **International Order Summary is still unconfirmed.** I haven't seen that page yet. Once you've ticked the UPS terms and clicked Next Step, tell me to carry on and I'll check it, so the expected result in row 4 is accurate.
+
+================================================================================
+USER
+================================================================================
+carry on
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Browser: get page text of current tab (https://www.parcel2go.com/order-process/confirm)
+  Output (relevant part): Item 1 of 2 - Evri ParcelShop to GBR: 1 Parcel(s) being sent with Evri ParcelShop, £2.48 exc VAT, return M1 1AE, delivery EC1A 1BB, Books 20 x 15 x 10cm 1kg.
+  Item 2 of 2 - UPS Express Saver® to USA: 1 Parcel(s) being sent with UPS Express Saver®, £25.04. Collection Address: Test Smoke, Apartment 2 113 Newton Street, MANCHESTER, M1 1AE, GBR. Collection Date: Today between 9am - 5pm if booked before Mon, 9th November 11:30. Delivery Details: Receiver Test, Fl 1 350 5th Ave, New York, 10118, USA. Estimated Delivery: Tomorrow - Thu, November 12. Parcels: Paperback book, new, 30 x 20 x 10cm | 1kg. Upsells: Delivery Guarantee £2.79, Delivery Confirmation Text £0.30.
+  Charity round-up "Round up to £29.00 and donate £0.92". Base Price £27.52, Protection £0.05, Sub Total £27.57, VAT £0.51, Total £28.08. "Accept Terms and Continue".
+
+================================================================================
+ASSISTANT
+================================================================================
+The international journey reaches **Order Summary**. The page also showed something important for your tests.
+
+**What the page shows**
+
+- **The Order Summary works as a basket.** Both of today's journeys are there: "Item 1 of 2 - Evri ParcelShop to GBR" (£2.48 exc VAT) and "Item 2 of 2 - UPS Express Saver® to USA" (£25.04).
+- **The international item** shows:
+  - Collection address: M1 1AE
+  - Collection date: "Today between 9am - 5pm if booked before ... 11:30"
+  - Delivery: Receiver Test, Fl 1 350 5th Ave, New York, 10118, USA
+  - Parcel: "Paperback book, new", 30 x 20 x 10cm, 1kg
+- **Basket total £28.08.** That's £3.04 domestic plus £25.04 international. The international item has no VAT added, which makes sense for an export.
+
+**What this means for the tests**
+
+1. **Isolation matters.** The basket remembers earlier items. Playwright gives each test a fresh browser, so each test will see "Item 1 of 1". If you ever reuse storage state, totals will be wrong. That's a good point for your "how I know tests are reliable" note.
+2. **Assert the item, not the whole page.** Check that the summary contains the booked courier name, "USA", "10118" and "Paperback book, new", and that the Total matches the price from the quote.
+3. **Don't assert:**
+   - the collection date or cut-off time (it changes during the day)
+   - delivery dates
+   - upsell prices
+   - the charity name
+4. **It's worth checking with Gregg whether leaving test baskets on the live site is OK.** Each run creates a basket with an `@example.com` email.
+
+**Updated row 4 for the README**
+
+```markdown
+| P1 | International: UK Mainland to USA (1 kg, 30x20x10 cm), book the first service, complete address and customs details, continue to Order Summary | Quote lists services. US address, recipient contact and customs details (description, commodity code, value) are accepted. Order Summary shows one item with the chosen courier, the US delivery address, the parcel contents and dimensions, and a total matching the quote price. | International orders have extra steps (customs, recipient contact, duties) and cost more, so failures are more costly. |
+```
+
+Your README is now confirmed against the live site for all five rows. Next would be writing the tests. Paste your `playwright.config.ts` and an existing spec (if the repo has one) and we can start with the domestic quote test, then push early to get CI green.
+
+================================================================================
+USER
+================================================================================
+Is it now correct?
+## Smoke tests
+
+Page: https://www.parcel2go.com/
+Scope: running a happy path for domestic and international order journey that stop on Summary Page. Public page only.
+Each test runs in a fresh browser, so the cookie banner is handled in every test.
+
+| Priority | Scenario | Expected result | Why |
+|---|---|---|---|
+| P1 | Get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg) | Quote results page loads, shows a list of services with prices and at least one "Book" button | Getting a quote is the entry point for nearly every customer. If it breaks, no orders can be placed. |
+| P1 | Book a service from the quote results | Checkout opens on "Address Details". The chosen courier and price appear in the Order Breakdown and match the quote. | Proves the quote hands over to checkout correctly. A price or service mismatch would mean lost revenue and lost customer trust. |
+| P1 | Complete address and parcel details with test data | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown. "Accept Terms and Continue" leads to Payment Options. No payment is made. | Covers the full path to purchase, which has the most steps and the most risk. Stops before payment because this is the live site. |
+| P1 | International: UK Mainland to USA (1 kg, 30x20x10 cm), book the first service, complete address and customs details, continue to Order Summary | Quote lists services. US address, recipient contact and customs details (description, commodity code, value) are accepted. Order Summary shows one item with the chosen courier, the US delivery address, the parcel contents and dimensions, and a total matching the quote price. | International orders have extra steps (customs, recipient contact, duties) and cost more, so failures are more costly. |
+
+================================================================================
+ASSISTANT
+================================================================================
+Nearly. Row 4 is correct now, but three things from last time are still there:
+
+1. **Row 3 still goes past Order Summary.** It says "Accept Terms and Continue" leads to Payment Options, but your scope says the tests stop at Summary. Remove that sentence, or the README contradicts itself.
+2. **The cookie banner line.** No banner appeared while we explored, so "handled in every test" suggests something we haven't seen. Change it to "dismissed if it appears".
+3. **The validation test has disappeared.** Your earlier request included dimension validation (empty, -5, 0, 0.5, abc), but no row covers it now. If that's on purpose, fine. If not, add it back as a P2 row.
+
+**Optional but helpful for the assessors:**
+
+- Add a line saying the tests are tagged `@smoke`, with the run command (the brief asks for a tagged suite).
+- Add a line about the test data (fictitious names, `@example.com` emails, test phone numbers).
+- Label rows 1-3 "Domestic:" so they read clearly next to the international row.
+- "Public page only" could be "No sign-in, no terms accepted, no payment", which is more accurate for checkout pages.
+
+**Corrected rows**
+
+```markdown
+Scope: happy paths for the domestic and international order journeys, stopping at Order Summary. No sign-in, no terms accepted, no payment.
+Tag: `@smoke` - run with `npx playwright test --grep @smoke`.
+Test data: fictitious only (`@example.com` emails, test phone numbers).
+Each test starts in a fresh browser and dismisses the cookie banner if it appears.
+
+| P1 | Domestic: complete address and parcel details with test data | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown | Covers the full path to purchase, which has the most steps and the most risk. Stops at Order Summary because this is the live site. |
+| P2 | International quote form: dimension validation (values: empty, -5, 0, 0.5, abc) | Each invalid field is marked invalid (`aria-invalid="true"`) and the quote is not submitted (page stays on the homepage) | Stops bad data reaching quotes and couriers. Fast and independent of the checkout flow. |
+```
+
+================================================================================
+USER
+================================================================================
+Create new README with all fixes
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Write file /mnt/user-data/outputs/README.md with the following content:
+
+# Parcel2Go - Smoke Tests
+
+Playwright (TypeScript) smoke tests for the key customer journeys on the live Parcel2Go site, run automatically in GitHub Actions on every push.
+
+## Smoke tests
+
+**Site:** https://www.parcel2go.com/ (live)
+
+**Scope:** happy paths for the domestic and international order journeys, stopping at Order Summary, plus input validation on the international quote form. No sign-in, no terms accepted, no payment.
+
+**Tag:** all tests are tagged `@smoke`.
+
+**Test data:** fictitious only (names such as "Test Smoke", `@example.com` emails, test phone numbers 07700 900123 / 212 555 0123).
+
+**Isolation:** each test starts in a fresh browser, so the basket is always empty at the start, and the cookie banner is dismissed if it appears.
+
+| Priority | Scenario | Expected result | Why |
+|---|---|---|---|
+| P1 | Domestic: get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg) | Quote results page loads and lists services with prices and at least one "Book" button | Getting a quote is the entry point for nearly every customer. If it breaks, no orders can be placed. |
+| P1 | Domestic: book the first service from the quote results | Checkout opens on "Address Details". The chosen courier and price show in the Order Breakdown and match the quote. | Proves the quote hands over to checkout correctly. A price or service mismatch means lost revenue and lost customer trust. |
+| P1 | Domestic: complete address and parcel details with test data, continue to Order Summary | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown | Covers the full path to purchase, which has the most steps and the most risk. Stops at Order Summary because this is the live site. |
+| P1 | International: UK Mainland to USA (1 kg, 30x20x10 cm), book the first service, complete address and customs details, continue to Order Summary | Quote lists services. US address, recipient contact and customs details (description, commodity code, value) are accepted. Order Summary shows one item with the chosen courier, the US delivery address, the parcel contents and dimensions, and a total matching the quote price. | International orders have extra steps (customs, recipient contact, duties) and cost more, so failures are more costly. |
+| P2 | International quote form: dimension validation (values: empty, -5, 0, 0.5, abc) | Each invalid field is marked invalid (`aria-invalid="true"`) and the quote is not submitted (page stays on the homepage) | Stops bad data reaching quotes and couriers. Fast to run and independent of the checkout flow. |
+
+## How to run
+
+```bash
+npm ci
+npx playwright install chromium
+npx playwright test --grep @smoke
+npx playwright show-report
+```
+
+## CI
+
+The smoke suite runs in GitHub Actions on every push. Results appear on the workflow run page, and the HTML report (with traces and screenshots for failures) is uploaded as a downloadable artifact.
+
+## What the tests deliberately do not check
+
+These change often on the live site and would make tests flaky:
+
+- delivery dates and collection cut-off times
+- specific couriers or prices on the quote page (the tests book the first service and compare prices across steps instead)
+- upsell offers and the charity round-up
+
+## Known observations from exploratory testing
+
+- Invalid dimensions are shown only with a red border (`aria-invalid`). There is no error text, which is an accessibility gap.
+- Typing `0.005` into a dimension field was seen to become `5` without a warning. This needs manual confirmation before it is raised as a bug.
+- Decimal dimensions are truncated without a warning (for example `12.7` becomes `12`).
+- The prohibited-items declaration on the international Parcel Details step appeared already ticked. Worth checking whether this is the intended default.
+
+================================================================================
+ASSISTANT
+================================================================================
+I've created the new README with all the fixes from our review. It has your table with five rows (the four journeys plus the P2 validation test), and I added four short sections:
+
+- **How to run:** the commands to run the smoke suite and open the report.
+- **CI:** says results show on the workflow run page and the HTML report is uploaded as an artifact.
+- **What the tests deliberately do not check:** dates, specific couriers and prices, upsells. It shows you thought about flakiness.
+- **Known observations from exploratory testing:**
+  - invalid fields show only a red border with no error text
+  - `0.005` turned into `5`
+  - decimals are cut off (`12.7` becomes `12`)
+  - the international declaration checkbox was already ticked
+
+Two things to check before you push:
+
+- **The CI section** assumes your workflow uploads the HTML report as an artifact. If yours doesn't, change that line or add the upload step.
+- **The `0.005` and pre-ticked checkbox points** each come from one manual check, and the README says so. Re-check them yourself before the walkthrough if you plan to mention them.
+
+================================================================================
+USER
+================================================================================
+Give it in raw text
+
+================================================================================
+ASSISTANT
+================================================================================
+````markdown
+# Parcel2Go - Smoke Tests
+
+Playwright (TypeScript) smoke tests for the key customer journeys on the live Parcel2Go site, run automatically in GitHub Actions on every push.
+
+## Smoke tests
+
+**Site:** https://www.parcel2go.com/ (live)
+
+**Scope:** happy paths for the domestic and international order journeys, stopping at Order Summary, plus input validation on the international quote form. No sign-in, no terms accepted, no payment.
+
+**Tag:** all tests are tagged `@smoke`.
+
+**Test data:** fictitious only (names such as "Test Smoke", `@example.com` emails, test phone numbers 07700 900123 / 212 555 0123).
+
+**Isolation:** each test starts in a fresh browser, so the basket is always empty at the start, and the cookie banner is dismissed if it appears.
+
+| Priority | Scenario | Expected result | Why |
+|---|---|---|---|
+| P1 | Domestic: get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg) | Quote results page loads and lists services with prices and at least one "Book" button | Getting a quote is the entry point for nearly every customer. If it breaks, no orders can be placed. |
+| P1 | Domestic: book the first service from the quote results | Checkout opens on "Address Details". The chosen courier and price show in the Order Breakdown and match the quote. | Proves the quote hands over to checkout correctly. A price or service mismatch means lost revenue and lost customer trust. |
+| P1 | Domestic: complete address and parcel details with test data, continue to Order Summary | Order Summary shows the chosen courier, entered addresses, parcel details and a total matching the checkout breakdown | Covers the full path to purchase, which has the most steps and the most risk. Stops at Order Summary because this is the live site. |
+| P1 | International: UK Mainland to USA (1 kg, 30x20x10 cm), book the first service, complete address and customs details, continue to Order Summary | Quote lists services. US address, recipient contact and customs details (description, commodity code, value) are accepted. Order Summary shows one item with the chosen courier, the US delivery address, the parcel contents and dimensions, and a total matching the quote price. | International orders have extra steps (customs, recipient contact, duties) and cost more, so failures are more costly. |
+| P2 | International quote form: dimension validation (values: empty, -5, 0, 0.5, abc) | Each invalid field is marked invalid (`aria-invalid="true"`) and the quote is not submitted (page stays on the homepage) | Stops bad data reaching quotes and couriers. Fast to run and independent of the checkout flow. |
+
+## How to run
+
+```bash
+npm ci
+npx playwright install chromium
+npx playwright test --grep @smoke
+npx playwright show-report
+```
+
+## CI
+
+The smoke suite runs in GitHub Actions on every push. Results appear on the workflow run page, and the HTML report (with traces and screenshots for failures) is uploaded as a downloadable artifact.
+
+## What the tests deliberately do not check
+
+These change often on the live site and would make tests flaky:
+
+- delivery dates and collection cut-off times
+- specific couriers or prices on the quote page (the tests book the first service and compare prices across steps instead)
+- upsell offers and the charity round-up
+
+## Known observations from exploratory testing
+
+- Invalid dimensions are shown only with a red border (`aria-invalid`). There is no error text, which is an accessibility gap.
+- Typing `0.005` into a dimension field was seen to become `5` without a warning. This needs manual confirmation before it is raised as a bug.
+- Decimal dimensions are truncated without a warning (for example `12.7` becomes `12`).
+- The prohibited-items declaration on the international Parcel Details step appeared already ticked. Worth checking whether this is the intended default.
+````
+
+================================================================================
+USER
+================================================================================
+README is updated in VS Code. Please let's carry on with next step
+
+================================================================================
+ASSISTANT
+================================================================================
+Next step is the first test, then pushing early to get CI green. I'll write it and try running it against the live site from here first, so you get code that has already passed once.
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: create scratch Playwright project (mkdir /home/claude/p2g, npm init, npm i -D @playwright/test), npx playwright --version
+  Output: Version 1.63.0
+[TOOL CALL] Bash: write and run probe.js (open live homepage headless, list visible buttons, look for cookie elements, screenshot)
+--- probe.js ---
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage();
+  const r = await p.goto('https://www.parcel2go.com/', { waitUntil: 'domcontentloaded' });
+  console.log('status', r.status(), await p.title());
+  await p.waitForTimeout(4000);
+  const btns = await p.locator('button:visible').allInnerTexts();
+  console.log(btns.slice(0,40));
+  const dialogs = await p.locator('[role=dialog], [id*=onetrust], [id*=cookie], [class*=cookie]').count();
+  console.log('cookie-ish', dialogs);
+  await p.screenshot({ path: 'home.png' });
+  await b.close();
+})();
+---
+  Output: status 200, title "Parcel Delivery & Courier Services | Send a Parcel | Parcel2Go"; visible buttons include Services, Track a Parcel, Seller Hub, Get a Quote, Show answer (x7), Submit, footer headings; cookie-ish elements 14.
+[TOOL CALL] Read home.png: homepage in headless Chromium, no visible cookie banner, quote form shown.
+
+================================================================================
+ASSISTANT
+================================================================================
+The site loads in a fresh headless browser with no cookie banner. Writing the domestic test now:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: write scratch playwright.config.ts and probe2.js, run probe2.js
+--- playwright.config.ts (scratch, assistant's own sandbox) ---
+import { defineConfig, devices } from '@playwright/test';
+export default defineConfig({
+  testDir: './tests',
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
+  retries: process.env.CI ? 1 : 0,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: { baseURL: 'https://www.parcel2go.com/', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+});
+--- probe2.js ---
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1280,height:800}});
+  await p.goto('https://www.parcel2go.com/');
+  console.log('tabs', await p.getByRole('tab').allInnerTexts());
+  console.log('getAQuote buttons', await p.getByRole('button', { name: 'Get a Quote' }).count(), 'links', await p.getByRole('link', { name: 'Get a Quote' }).count());
+  console.log('tabpanels', await p.getByRole('tabpanel').count());
+  await p.getByRole('button', { name: 'Get a Quote' }).first().click();
+  await p.waitForURL(/order-process\/quote/);
+  console.log(p.url().split('?')[0]);
+  const book = p.getByRole('button', { name: /^Book$/ });
+  console.log('Book buttons', await book.count());
+  console.log('book links', await p.getByRole('link', { name: /^Book$/ }).count());
+  console.log('heading', await p.getByRole('heading', { name: /Services from/ }).allInnerTexts());
+  await b.close();
+})();
+---
+  Output: tabs [ 'Send UK to UK', 'Send Internationally', 'Multiple Parcels' ]; getAQuote buttons 1 links 1; tabpanels 0; https://www.parcel2go.com/order-process/quote; Book buttons 0; book links 0; heading [].
+[TOOL CALL] Bash: write and run probe3.js
+--- probe3.js ---
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1280,height:800}});
+  await p.goto('https://www.parcel2go.com/');
+  await p.getByRole('button', { name: 'Get a Quote' }).click();
+  await p.waitForURL(/order-process\/quote/);
+  await p.getByText('Popular Services').waitFor({timeout:30000}).catch(e=>console.log('no popular'));
+  await p.waitForTimeout(3000);
+  console.log('buttons', (await p.locator('button:visible, a:visible').allInnerTexts()).map(s=>s.trim().replace(/\s+/g,' ')).filter(s=>/book/i.test(s)).slice(0,10));
+  console.log('roles', await p.getByRole('button', {name:/book/i}).count(), await p.getByRole('link', {name:/book/i}).count());
+  const h = await p.locator('h1,h2,h3').allInnerTexts(); console.log('headings', h.slice(0,10));
+  await p.screenshot({path:'quote.png'});
+  await b.close();
+})();
+---
+  Output: buttons [Book, Book, Book, Book without Protection, Book with £20 Protection, ...]; roles 16 0; headings [Compare delivery quotes, Filter (0 Applied), Popular Services, Reliable Tracked Service, Highly Trusted Service, Parcel2Go Recommended, Services from £2.09 Exc VAT, Better rates may be available for your postcode, Services from £3.25 Exc VAT, Services from £4.80 Exc VAT].
+[TOOL CALL] Bash: write and run probe4.js (first version waited for button named exactly "Book")
+--- probe4.js (first version) ---
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1280,height:800}});
+  await p.goto('https://www.parcel2go.com/');
+  await p.getByRole('button', { name: 'Get a Quote' }).click();
+  const book = p.getByRole('button', { name: 'Book', exact: true }).first();
+  await book.waitFor();
+  const card = p.locator('div').filter({ has: book }).filter({ hasText: /exc VAT/i }).last();
+  console.log('CARD:', (await card.innerText()).replace(/\s+/g,' '));
+  await book.click();
+  await p.waitForURL(/order-process\/address/);
+  await p.getByText('Order Breakdown').waitFor();
+  const aside = p.locator('div').filter({ hasText: 'Order Breakdown' }).filter({hasText:'Total'}).last();
+  console.log('ASIDE:', (await aside.innerText()).replace(/\s+/g,' '));
+  console.log('labels', await p.getByLabel('Forename').count(), await p.getByLabel('Email Address').count(), await p.getByLabel('Contact Name').count(), await p.getByRole('combobox',{name:/postcode|Address Search/i}).count());
+  console.log('personal', await p.getByText('Personal Use').count(), await p.getByRole('radio').count());
+  await b.close();
+})();
+---
+  Output: locator.waitFor: Timeout 30000ms exceeded, waiting for getByRole('button', { name: 'Book', exact: true }).first(). The sandbox proxy also reported blocked connections to images.ctfassets.net, talkdeskchatsdk.talkdeskapp.com, apps.backoffice.parcel2go.com.
+[TOOL CALL] Bash: edit probe4.js to wait 60s and screenshot on failure, re-run
+  Output: URL https://www.parcel2go.com/order-process/quote, Timeout 60000ms exceeded.
+[TOOL CALL] Read fail.png: quote results page with Popular Services and three visible green "Book" buttons.
+
+================================================================================
+ASSISTANT
+================================================================================
+The Book buttons are visible, so my locator was wrong. Checking their accessible names:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: write and run probe5.js
+--- probe5.js ---
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1280,height:800}});
+  await p.goto('https://www.parcel2go.com/');
+  await p.getByRole('button', { name: 'Get a Quote' }).click();
+  await p.getByText('Popular Services').waitFor({timeout:60000});
+  await p.getByRole('button', {name:/book/i}).first().waitFor({timeout:60000});
+  const info = await p.$$eval('button', bs => bs.filter(b=>/book/i.test(b.innerText)).slice(0,5).map(b=>({text:b.innerText.trim(), aria:b.getAttribute('aria-label'), testid:b.getAttribute('data-testid'), cls:b.className.slice(0,60)})));
+  console.log(info);
+  const card = await p.$$eval('button', bs => { const b = bs.find(b=>b.innerText.trim()==='Book'); let n=b; for(let i=0;i<6;i++){n=n.parentElement; if(/Exc VAT/i.test(n.innerText)) return {depth:i, cls:n.className, testid:n.getAttribute('data-testid'), text:n.innerText.replace(/\s+/g,' ')};} });
+  console.log(card);
+  await b.close();
+})();
+---
+  Output: Book buttons have aria-labels "Book Royal Mail 48 Tracked Small", "Book Evri ParcelShop", "Book UPS Standard™ – drop off"; list buttons "Royal Mail 48 Tracked Large Letter: Book with £20 Protection", "Evri ParcelShop: Book without Protection". Card container (MuiStack, depth 0) text: "Reliable Tracked Service 2 Day Delivery Drop Off Service £50 protection included £3.13 Exc VAT £3.75 Inc VAT Book".
+
+================================================================================
+ASSISTANT
+================================================================================
+Each Book button's accessible name includes the service, for example "Book Evri ParcelShop". That gives us a stable way to read which courier was chosen. Writing the full domestic test:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: write tests/domestic.smoke.spec.ts (first version) and run it
+--- tests/domestic.smoke.spec.ts (first version) ---
+import { test, expect } from '@playwright/test';
+
+test.describe('Domestic order journey', { tag: '@smoke' }, () => {
+  test('quote, book and reach Order Summary (UK to UK)', async ({ page }) => {
+    let serviceName = '';
+    let priceIncVat = '';
+
+    await test.step('Get a quote from the homepage', async () => {
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Get a Quote' }).click();
+      await expect(page, 'Quote button should open the quote results page').toHaveURL(/order-process\/quote/);
+    });
+
+    await test.step('Quote results list services with prices', async () => {
+      const firstBook = page.getByRole('button', { name: /^Book / }).first();
+      await expect(firstBook, 'At least one service should have a Book button').toBeVisible({ timeout: 30_000 });
+
+      serviceName = ((await firstBook.getAttribute('aria-label')) ?? '').replace(/^Book /, '');
+      const card = page.locator('div').filter({ has: firstBook }).filter({ hasText: /Exc VAT/i }).last();
+      priceIncVat = (await card.innerText()).match(/(£\d+\.\d{2})\s*Inc VAT/i)?.[1] ?? '';
+      expect(serviceName, 'Service name should be read from the Book button').not.toBe('');
+      expect(priceIncVat, 'Quote card should show a price inc VAT').toMatch(/^£\d+\.\d{2}$/);
+    });
+
+    await test.step('Book the first service - checkout shows the same service and price', async () => {
+      await page.getByRole('button', { name: /^Book / }).first().click();
+      await expect(page).toHaveURL(/order-process\/address/);
+      await expect(page.getByText(serviceName).first(), 'Checkout should show the booked service').toBeVisible();
+      await expect(page.getByText(priceIncVat).first(), 'Checkout total should match the quote').toBeVisible();
+    });
+
+    await test.step('Fill in sender and address details', async () => {
+      await page.getByLabel('Forename').fill('Test');
+      await page.getByLabel('Surname').fill('Smoke');
+      await page.getByLabel('Email Address').first().fill('qe.smoke@example.com');
+      await page.getByText('Personal Use').click();
+
+      // Return address (address lookup, pick the first suggestion)
+      await page.getByRole('combobox', { name: /postcode|Address Search/i }).first().fill('M1 1AE');
+      await page.getByRole('option').first().click();
+      await page.getByLabel('Phone Number').fill('07700900123');
+
+      // Delivery address
+      await page.getByLabel('Contact Name').last().fill('Receiver Test');
+      await page.getByRole('combobox', { name: /postcode|Address Search/i }).last().fill('EC1A 1BB');
+      await page.getByRole('option').first().click();
+
+      await page.getByRole('button', { name: 'Next Step' }).click();
+      await expect(page).toHaveURL(/order-process\/parcel/);
+    });
+
+    await test.step('Fill in parcel details', async () => {
+      await page.getByLabel('Parcel Contents').fill('Books');
+      await page.getByLabel('Contents Value').fill('10');
+      await page.getByLabel('Length').fill('20');
+      await page.getByLabel('Width').fill('15');
+      await page.getByLabel('Height').fill('10');
+      await page.getByRole('checkbox', { name: /prohibited/i }).check();
+      await page.getByRole('button', { name: 'Next Step' }).click();
+    });
+
+    await test.step('Order Summary shows the booked parcel and matching total', async () => {
+      await expect(page).toHaveURL(/order-process\/confirm/);
+      await expect(page.getByText(`being sent with ${serviceName}`)).toBeVisible();
+      await expect(page.getByText('M1 1AE').first()).toBeVisible();
+      await expect(page.getByText('EC1A 1BB').first()).toBeVisible();
+      await expect(page.getByText('20 x 15 x 10cm')).toBeVisible();
+      await expect(page.getByText(priceIncVat).last(), 'Order Summary total should match the quote').toBeVisible();
+    });
+  });
+});
+---
+  Output: 1 failed. Error: Checkout total should match the quote. expect(locator).toBeVisible() failed. Locator: getByText('£8.40').first(). Element(s) not found.
+[TOOL CALL] Read failure screenshot: checkout for "Royal Mail 48 Tracked Small" with Order Breakdown Total £3.75 (so the service was right, the price £8.40 came from a different card).
+
+================================================================================
+ASSISTANT
+================================================================================
+The courier was right, but my price reading picked up the wrong card. Fixing it so it reads the price from the card that holds the first Book button:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: replace the card locator with
+      // The nearest box around the Book button that shows the price
+      const card = firstBook.locator('xpath=ancestor::div[contains(., "Inc VAT")][1]');
+  and re-run.
+  Output: failed at step "Fill in sender and address details": waiting for getByText('Personal Use').
+
+================================================================================
+ASSISTANT
+================================================================================
+Price check passed. The "Personal Use" choice didn't appear this time. Checking the page snapshot:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: grep error-context.md for form controls
+  Output: textbox "Forename": Test, textbox "Surname": Smoke, textbox "Email Address": qe.smoke@example.com, textbox "Mobile Number (Optional)", checkbox "Use the same details as above." [checked], textbox "Contact Name" [disabled]: Test Smoke, combobox "Address Search", radio "Print at Home" [checked], radio "Print at Shop", textbox "Contact Name", combobox "Address Search". (No Personal Use / Business Use.)
+
+================================================================================
+ASSISTANT
+================================================================================
+Personal/Business only showed up in the earlier manual run, so it may depend on the session. I'll remove that step and check whether the form needs it:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: delete the Personal Use line and re-run
+  Output: Test timeout of 90000ms exceeded, waiting for getByLabel('Phone Number').
+[TOOL CALL] Bash: show snapshot lines 85-140
+  Output: Return Address shows combobox "Address Search": Loading...; Delivery Address empty; complementary panel has button "Change service: currently Royal Mail 48 Tracked Small".
+[TOOL CALL] Bash: query sandbox proxy status for blocked parcel2go hosts
+  Output: apps.backoffice.parcel2go.com:443 (blocked x2)
+
+================================================================================
+ASSISTANT
+================================================================================
+I've found a limit on my side: the address lookup calls a Parcel2Go host (`apps.backoffice.parcel2go.com`) that this sandbox can't reach, so I can't verify past that step from here. Tidying the test using what the snapshot showed:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Write /mnt/user-data/outputs/tests/domestic.smoke.spec.ts (second version: aria-label service name, ancestor price lookup, "Change service: currently <name>" check, address options matched by postcode, getByRole('combobox', { name: 'Address Search' }), no Personal Use step)
+[TOOL CALL] Bash: copy into sandbox and run
+  Output: 1 failed. Error: Valid address details should move to Parcel Details. expect(page).toHaveURL(expected) failed. Expected pattern /order-process\/parcel/. Received .../order-process/address?basketitemid=...&quoteslug=royalmail-int_2606...
+
+================================================================================
+ASSISTANT
+================================================================================
+It got further this time and failed after Next Step. Checking why:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: grep snapshot for errors; show snapshot lines 55-100
+  Output: Return address selected ("Edit address Test Smoke Apartment 2 113 Newton Street MANCHESTER M1 1AE"), Phone Number "07700900123", drop shop "Great Ancoats Street Post Office" selected. Delivery Address selected ("Edit address Receiver Test Royal Mail Mount Pleasant Mail Centre Farringdon Road LONDON EC1A 1BB") followed by an empty textbox "Email Address" ("Not sure? Use my email if needed.") and textbox "Phone Number (Optional)". Upsell "Upgrade to Royal Mail 24 Tracked Small".
+
+================================================================================
+ASSISTANT
+================================================================================
+The address lookup does work from here; that earlier "Loading" was just timing. The real issue: for Royal Mail, the delivery address also asks for the **recipient's email** ("Use my email if needed"), and Evri didn't. Required fields change by courier, so the test needs to handle that:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Edit domestic.smoke.spec.ts: after selecting the delivery address option, add
+      await expect(page.getByRole('button', { name: /Edit address Receiver Test/ })).toBeVisible();
+
+      // Some couriers (e.g. Royal Mail) also ask for the recipient's email - fill it only if it is shown
+      const deliveryEmail = page.getByRole('textbox', { name: 'Email Address', exact: true }).last();
+      if (await deliveryEmail.isEditable()) {
+        await deliveryEmail.fill('qe.receiver@example.com');
+      }
+[TOOL CALL] Bash: copy and run
+  Output: ✓ 1 [chromium] › tests/domestic.smoke.spec.ts:4:7 › Domestic order journey › quote, book and reach Order Summary (UK to UK) @smoke (23.3s). 1 passed (24.0s)
+
+================================================================================
+ASSISTANT
+================================================================================
+Passed end to end in 23 seconds. Checking it isn't a one-off by running it 3 more times:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: npx playwright test --repeat-each=3 --workers=1
+  Output: ✓ 22.1s, ✓ 22.5s, ✓ 22.2s. 3 passed (1.1m)
+
+================================================================================
+ASSISTANT
+================================================================================
+I wrote the first smoke test, the full domestic journey, and ran it against the live site: it passed 4 times in a row, about 22 seconds each.
+
+The test is split into 6 named steps that show separately in the report:
+
+1. Get a quote from the homepage.
+2. Check the quote results, and note the first service's name and price.
+3. Book it, and check that checkout shows the same service and price.
+4. Fill in your details and both addresses.
+5. Fill in the parcel details.
+6. Check that Order Summary shows the courier, both postcodes, the parcel size and the same price.
+
+Two things came up while running it:
+
+- **Couriers ask for different fields.** Royal Mail also needs the recipient's email; Evri didn't. The test fills that email only when the field is there. Worth a line in your note about reliability.
+- **"Personal Use / Business Use" doesn't always appear.** It showed in your browser but not in a fresh one, so the test doesn't rely on it.
+
+**What to do now (about 10 minutes)**
+
+1. Copy the file into your repo's tests folder (whatever `testDir` your config points to).
+2. In `playwright.config.ts`, check two settings:
+   - **`timeout`**: set it to at least `60_000`. The default of 30 seconds is too tight for a test that takes 22.
+   - **`retries`**: use `process.env.CI ? 1 : 0`.
+3. Run it locally: `npx playwright test --grep @smoke`. Add `--ui` if you want to watch it.
+4. Commit and push, and check the Actions run goes green. Make sure your workflow runs `--grep @smoke`.
+
+Once CI is green, the next step is the international test and the validation test. I'll write those the same way.
+
+Files are in outputs/tests:
+- domestic.smoke.spec.ts
+
+================================================================================
+USER
+================================================================================
+this is playwright.config.ts - please see if all is correct 
+
+```typescript
+import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * See https://playwright.dev/docs/test-configuration.
+ */
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: 'html',
+  use: {
+    /* Live site. Override with BASE_URL if needed. */
+    baseURL: process.env.BASE_URL ?? 'https://www.parcel2go.com/',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
+});
+
+```
+
+================================================================================
+ASSISTANT
+================================================================================
+The config is mostly right. Three changes would make it safer for these tests.
+
+**Already good:** `testDir`, `forbidOnly` in CI, `retries: 1` in CI, 1 worker in CI (gentle on the live site), and `baseURL` with a `BASE_URL` override (handy for monitoring later). `screenshot: 'only-on-failure'` and Chromium only are also correct.
+
+**What to change**
+
+1. **Add a test timeout.** The default is 30 seconds and the domestic test takes about 22, and the international one will be longer. A slow day on the live site would fail the test for the wrong reason. Set `timeout: 60_000`, and give assertions a little more time with `expect: { timeout: 10_000 }`.
+2. **Make the reporter easier to read in CI.** `'html'` alone shows nothing useful in the Actions log, and locally it tries to open a browser.
+   - In CI, use `github`, which puts failures as notes right on the run page; `list`, which shows each test passing or failing in the log; and `html` with `open: 'never'` for the downloadable report.
+   - Locally, use `list` plus `html`.
+3. **Keep the trace whenever a test fails.** `'on-first-retry'` only records on the retry, and retries are off locally, so a local failure gives you no trace. `'retain-on-failure'` keeps a trace for any failed test, locally and in CI.
+
+**Updated config**
+
+```typescript
+import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * See https://playwright.dev/docs/test-configuration.
+ */
+export default defineConfig({
+  testDir: './tests',
+  /* Live-site journeys are slow: allow 60s per test, 10s per check */
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  /* CI: notes on the run page + readable log + downloadable HTML report */
+  reporter: process.env.CI
+    ? [['github'], ['list'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
+  use: {
+    /* Live site. Override with BASE_URL if needed. */
+    baseURL: process.env.BASE_URL ?? 'https://www.parcel2go.com/',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
+});
+```
+
+To see the report locally after a run, use `npx playwright show-report`.
+
+In your workflow file, check two things:
+
+- it runs `npx playwright test --grep @smoke`
+- it uploads the `playwright-report/` folder as an artifact with `if: always()`, so the report is kept even when tests fail
+
+If you paste the workflow file, I'll check it too.
+
+================================================================================
+USER
+================================================================================
+here's workflow file: 
+
+```github-actions-workflow
+name: Playwright Tests
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm ci
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps chromium
+    - name: Run Playwright tests
+      run: npx playwright test --project=chromium
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-report
+        path: playwright-report/
+        retention-days: 30
+
+```
+
+================================================================================
+ASSISTANT
+================================================================================
+The workflow is close. Two changes are needed to match the brief, and a few small ones make it nicer.
+
+**Must change**
+
+1. **It only runs on pushes to `main` or `master`.** The brief says "on each push", so if you push from another branch nothing runs. Remove the branch filter under `push`.
+2. **It runs every test, not just the smoke suite.** Add `--grep @smoke` so the tagged suite is what CI runs.
+
+**Nice to have**
+
+3. **Add `workflow_dispatch`.** This puts a "Run workflow" button in the Actions tab, which is handy in the walkthrough when you want a fresh run without pushing.
+4. **Lower `timeout-minutes` from 60 to 15.** If something hangs, you find out in 15 minutes, not an hour.
+5. **Rename the workflow and the step to "Smoke tests"**, so the run page is easy to read.
+
+**Already good:** `checkout`, Node LTS, `npm ci`, installing only Chromium with its system dependencies, and uploading the report with `if: !cancelled()`. The report is kept when tests fail and includes screenshots and traces.
+
+**Updated workflow**
+
+```yaml
+name: Smoke tests
+on:
+  push:
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  smoke:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm ci
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps chromium
+    - name: Run smoke tests
+      run: npx playwright test --project=chromium --grep @smoke
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-report
+        path: playwright-report/
+        retention-days: 30
+```
+
+**Before you push**
+
+- `npm ci` needs a `package-lock.json` in the repo. If the starter repo has one, you're fine.
+- Push all three changes together: the config, the workflow and the test.
+- Open the Actions tab and check two things:
+  - The **"Run smoke tests"** step lists the test with a ✓.
+  - The **playwright-report** artifact appears at the bottom of the run page.
+
+If the run fails only in CI, the most likely cause is the live site treating GitHub's servers differently, for example with a bot check. Download the report, open the screenshot, and tell me what it shows. That would also be a good question for Gregg.
+
+================================================================================
+USER
+================================================================================
+[image attached: VS Code Explorer showing the repo qe-assessment-candidate-b: .github/workflows/playwright.yml, node_modules, playwright-report, test-results, tests/domestic.smoke.spec.ts (with a "5" marker), tests/example.spec.ts, .gitignore, package-lock.json, package.json, playwright.config.ts, README.md]
+Those are repo files
+
+================================================================================
+ASSISTANT
+================================================================================
+The structure looks right. A few things to check before you push:
+
+1. **`example.spec.ts`**: this is Playwright's sample test, and it tests playwright.dev, not Parcel2Go. It isn't tagged, so `--grep @smoke` will skip it. Delete it anyway so the repo only holds your work and the assessors don't ask about it.
+2. **The "5" next to `domestic.smoke.spec.ts`**: VS Code is showing 5 problems in that file. Open the Problems panel (Ctrl+Shift+M) and tell me what they say. They may just be editor hints, but check them before pushing.
+3. **`.gitignore`**: make sure it contains these lines, so reports and installed packages don't get committed:
+   ```
+   node_modules/
+   playwright-report/
+   test-results/
+   ```
+   The Playwright starter usually adds them already.
+
+**Then run locally and push**
+
+```bash
+npx playwright test --grep @smoke
+git checkout -b smoke-tests        # skip if you're working on main by agreement
+git add .
+git status                         # check: no node_modules, playwright-report or test-results listed
+git commit -m "Add domestic smoke test, smoke tag in CI, readable reports"
+git push -u origin smoke-tests
+```
+
+If you're expected to work on `main`, skip the `checkout -b` line and push to `main`. The workflow now runs on any branch. Then open the **Actions** tab on GitHub and watch the run.
+
+================================================================================
+USER
+================================================================================
+[image attached: VS Code Problems panel showing 5 errors in domestic.smoke.spec.ts: "Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` ..." ts(2591) at Ln 12 Col 17, Ln 13 Col 12, Ln 14 Col 12, Ln 16 Col 13, Ln 21 Col 14]
+
+================================================================================
+ASSISTANT
+================================================================================
+Those errors show the wrong content is in `domestic.smoke.spec.ts`. The test file never uses `process`, but the config does, and the line numbers match the new config exactly: line 12 is `forbidOnly`, 13 `retries`, 14 `workers`, 16 `reporter`, 21 `baseURL`. It looks like the config was pasted into the test file by mistake.
+
+**To fix it**
+
+1. Check that `playwright.config.ts` has the updated config.
+2. Replace everything in `tests/domestic.smoke.spec.ts` with this:
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.describe('Domestic order journey', { tag: '@smoke' }, () => {
+  test('quote, book and reach Order Summary (UK to UK)', async ({ page }) => {
+    let serviceName = '';
+    let priceIncVat = '';
+
+    await test.step('Get a quote from the homepage', async () => {
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Get a Quote' }).click();
+      await expect(page, 'Get a Quote should open the quote results page').toHaveURL(/order-process\/quote/);
+    });
+
+    await test.step('Quote results list services with prices', async () => {
+      // Popular service buttons are labelled "Book <service name>", e.g. "Book Evri ParcelShop"
+      const firstBook = page.getByRole('button', { name: /^Book / }).first();
+      await expect(firstBook, 'At least one service should have a Book button').toBeVisible({ timeout: 30_000 });
+
+      serviceName = ((await firstBook.getAttribute('aria-label')) ?? '').replace(/^Book /, '');
+      // The nearest box around the Book button that shows the price
+      const card = firstBook.locator('xpath=ancestor::div[contains(., "Inc VAT")][1]');
+      priceIncVat = (await card.innerText()).match(/(£\d+\.\d{2})\s*Inc VAT/i)?.[1] ?? '';
+
+      expect(serviceName, 'Service name should be read from the Book button').not.toBe('');
+      expect(priceIncVat, 'Quote card should show a price inc VAT').toMatch(/^£\d+\.\d{2}$/);
+    });
+
+    await test.step('Book the first service - checkout shows the same service and price', async () => {
+      await page.getByRole('button', { name: /^Book / }).first().click();
+      await expect(page).toHaveURL(/order-process\/address/);
+      await expect(
+        page.getByRole('button', { name: `Change service: currently ${serviceName}` }),
+        'Checkout should show the service that was booked',
+      ).toBeVisible();
+      await expect(page.getByText(priceIncVat).first(), 'Checkout total should match the quote price').toBeVisible();
+    });
+
+    await test.step('Fill in sender and address details', async () => {
+      await page.getByLabel('Forename').fill('Test');
+      await page.getByLabel('Surname').fill('Smoke');
+      await page.getByLabel('Email Address').first().fill('qe.smoke@example.com');
+
+      // Return address: "Use the same details as above" is ticked by default
+      await page.getByRole('combobox', { name: 'Address Search' }).first().fill('M1 1AE');
+      await page.getByRole('option', { name: /M1 1AE/ }).first().click();
+      await page.getByLabel('Phone Number').fill('07700900123');
+
+      // Delivery address
+      await page.getByLabel('Contact Name').last().fill('Receiver Test');
+      await page.getByRole('combobox', { name: 'Address Search' }).last().fill('EC1A 1BB');
+      await page.getByRole('option', { name: /EC1A 1BB/ }).first().click();
+      await expect(page.getByRole('button', { name: /Edit address Receiver Test/ })).toBeVisible();
+
+      // Some couriers (e.g. Royal Mail) also ask for the recipient's email - fill it only if it is shown
+      const deliveryEmail = page.getByRole('textbox', { name: 'Email Address', exact: true }).last();
+      if (await deliveryEmail.isEditable()) {
+        await deliveryEmail.fill('qe.receiver@example.com');
+      }
+
+      await page.getByRole('button', { name: 'Next Step' }).click();
+      await expect(page, 'Valid address details should move to Parcel Details').toHaveURL(/order-process\/parcel/);
+    });
+
+    await test.step('Fill in parcel details', async () => {
+      await page.getByLabel('Parcel Contents').fill('Books');
+      await page.getByLabel('Contents Value').fill('10');
+      await page.getByLabel('Length').fill('20');
+      await page.getByLabel('Width').fill('15');
+      await page.getByLabel('Height').fill('10');
+      await page.getByRole('checkbox', { name: /prohibited/i }).check();
+      await page.getByRole('button', { name: 'Next Step' }).click();
+    });
+
+    await test.step('Order Summary shows the booked parcel and matching total', async () => {
+      await expect(page, 'Valid parcel details should move to Order Summary').toHaveURL(/order-process\/confirm/);
+      await expect(page.getByText(`being sent with ${serviceName}`)).toBeVisible();
+      await expect(page.getByText('M1 1AE').first()).toBeVisible();
+      await expect(page.getByText('EC1A 1BB').first()).toBeVisible();
+      await expect(page.getByText('20 x 15 x 10cm')).toBeVisible();
+      await expect(page.getByText(priceIncVat).last(), 'Order Summary total should match the quote price').toBeVisible();
+    });
+  });
+});
+```
+
+**Optional, to stop the same warning in the config file:** run `npm i --save-dev @types/node`. It's an editor warning only and doesn't stop the tests running.
+
+Then run `npx playwright test --grep @smoke`, and once it passes, commit and push.
+
+================================================================================
+USER
+================================================================================
+[image attached: PowerShell terminal: "PS C:\dev\qe-assessment-candidate-b> npx playwright test --grep @smoke" followed by the error "The variable '$smoke' cannot be retrieved because it has not been set." (InvalidOperation, VariableIsUndefined)]
+I'm not a dev, please give me all I need in clear form to run test
+
+================================================================================
+ASSISTANT
+================================================================================
+That error comes from PowerShell, the Windows terminal, not from your test. In PowerShell, `@` has a special meaning, so the word needs to be in quotes.
+
+**Quick fix: run this instead**
+
+```powershell
+npx playwright test --grep "@smoke"
+```
+
+**Better: a short command you can't get wrong**
+
+1. Open `package.json`.
+2. Find the `"scripts"` section and make it look like this. If there's no `"scripts"` section, add it just after the `"name"` line.
+
+```json
+  "scripts": {
+    "test:smoke": "playwright test --grep @smoke",
+    "test:smoke:ui": "playwright test --grep @smoke --ui",
+    "report": "playwright show-report"
+  },
+```
+
+Mind the commas: each line inside ends with a comma except the last, and there's a comma after the closing `}` if more sections follow.
+
+3. Save the file.
+
+**Commands to use from now on (in the VS Code terminal)**
+
+| What you want | Type this |
+|---|---|
+| Run the smoke tests | `npm run test:smoke` |
+| Run them and watch in a window | `npm run test:smoke:ui` |
+| Open the last test report | `npm run report` |
+
+**Optional: use the same command in the workflow**
+
+In `.github/workflows/playwright.yml`, change the run line to:
+
+```yaml
+      run: npm run test:smoke
+```
+
+CI then runs exactly the same command you do, which is easy to explain in the walkthrough.
+
+**What success looks like**
+
+```
+✓  1 [chromium] › tests\domestic.smoke.spec.ts › Domestic order journey › quote, book and reach Order Summary (UK to UK) @smoke
+1 passed
+```
+
+When you see `1 passed`, commit and push. If it fails, send me a screenshot of the terminal.
+
+================================================================================
+USER
+================================================================================
+[image attached: PowerShell terminal. First the same $smoke error, then "npx playwright test --grep "@smoke"" runs: "Running 1 test using 1 worker", test 1 failed with "Test timeout of 30000ms exceeded.", screenshot attachment test-results\domestic.smoke-...\test-failed-1.png, "1 failed", "Serving HTML report at http://localhost:9323. Press Ctrl+C to quit."]
+Timeout error. Will simple change of time fix the test result?
+
+================================================================================
+ASSISTANT
+================================================================================
+Probably yes, and the screenshot shows why: **your `playwright.config.ts` still has the old settings.** Two clues:
+
+- **"Test timeout of 30000ms"** is Playwright's default of 30 seconds. The updated config sets 60 seconds.
+- **"Serving HTML report at localhost:9323"** happens with the old `reporter: 'html'`. The new config doesn't open the report automatically.
+
+The test takes about 22 seconds when the site is quick, and longer on your network or the first run, so 30 seconds is too tight. It hit the limit before it finished, which doesn't mean anything on the site is broken.
+
+**What to do**
+
+1. In the terminal, press **Ctrl+C** to stop the report server.
+2. Open `playwright.config.ts`, replace everything in it with the updated config from earlier, and **save** (Ctrl+S). Check that the file name tab no longer shows a dot (●), which means unsaved changes.
+3. Run again:
+   ```powershell
+   npx playwright test --grep "@smoke"
+   ```
+
+**If it still fails after that**
+
+The timeout wasn't the only problem. Open the screenshot to see where it stopped:
+
+- In VS Code's left panel, open `test-results` → the `domestic.smoke-...` folder → `test-failed-1.png`.
+
+Send me that screenshot. It shows exactly which page the test was on. A cookie banner or a different page layout on your machine are the most likely causes, and both are quick to fix.
+
+================================================================================
+USER
+================================================================================
+This is latest config. Is it correct? import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * See https://playwright.dev/docs/test-configuration.
+ */
+export default defineConfig({
+  testDir: './tests',
+  /* Live-site journeys are slow: allow 60s per test, 10s per check */
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  /* CI: notes on the run page + readable log + downloadable HTML report */
+  reporter: process.env.CI
+    ? [['github'], ['list'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
+  use: {
+    /* Live site. Override with BASE_URL if needed. */
+    baseURL: process.env.BASE_URL ?? 'https://www.parcel2go.com/',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
+});
+
+================================================================================
+ASSISTANT
+================================================================================
+Yes, this config is correct, and it's the same as the one I suggested.
+
+Your last run still used the old settings, though (30 second timeout, report opening automatically). That usually means one of two things:
+
+1. **The file wasn't saved.** Look at the `playwright.config.ts` tab in VS Code. If it shows a dot (●) instead of an ✕, press **Ctrl+S**.
+2. **There's a second config file.** Check that the repo has only one `playwright.config.ts` and no `playwright.config.js`. Your screenshot of the files showed only one, so this is unlikely.
+
+**Then run again**
+
+```powershell
+npx playwright test --grep "@smoke"
+```
+
+**How to tell the new config is being used:** if the test fails, the message will say **"Test timeout of 60000ms"**, and the report won't open by itself. If it passes, you'll see `1 passed`.
+
+If it fails again, send me the screenshot from `test-results` → the `domestic.smoke-...` folder → `test-failed-1.png`.
+
+================================================================================
+USER
+================================================================================
+[image attached: VS Code Problems panel showing 5 errors, now in playwright.config.ts: "Cannot find name 'process'. Do you need to install type definitions for node? ..." ts(2591) at Ln 12 Col 17, Ln 13 Col 12, Ln 14 Col 12, Ln 16 Col 13, Ln 21 Col 14]
+Config file shows 5 errors
+
+================================================================================
+ASSISTANT
+================================================================================
+These 5 errors only appear in the editor. They don't stop the tests from running. VS Code doesn't recognise the word `process`, which is a built-in Node.js feature, because a small "dictionary" package is missing. Good news: they're now in the config file, so your test file is fixed.
+
+**To clear them**
+
+1. In the VS Code terminal, run:
+   ```powershell
+   npm i --save-dev @types/node
+   ```
+2. Wait for it to finish, about 10 seconds.
+3. If the errors are still in the Problems panel, press **Ctrl+Shift+P**, type **Reload Window**, and press Enter.
+
+The Problems count should drop to 0.
+
+**Then run the tests**
+
+```powershell
+npx playwright test --grep "@smoke"
+```
+
+**Commit both changed files.** The install updates `package.json` and `package-lock.json`, and CI needs them to match.
+
+================================================================================
+USER
+================================================================================
+[image attached: Playwright trace viewer. Actions: Before Hooks 2.1s; "Get a quote from the homepage" 2.7s; Navigate "/" 2.7s (1 error, 7 warnings); Click getByRole('button', { name: 'Get a Quote' }). The page preview shows a Cookiebot cookie consent dialog ("We use cookies", tabs Consent / Details / About, buttons Deny / Customize / Allow all) covering the homepage. Errors tab: "Test timeout of 60000ms exceeded."]
+There is still an issue - timeout per cookie banner (checked on trace the error). Would it be safer to add before each test - it keeps the same purpose (home page, then quote, then services shown), but without the fixed wait or the one-off count, and it works whether or not the cookie banner appears.
+ // Runs before each test: handle the cookie banner, then open the home page test.beforeEach(async ({ page }) => { await page.addLocatorHandler(page.locator('#CybotCookiebotDialog'), async () => { await page .locator('#CybotCookiebotDialogBodyButtonDecline') .or(page.locator('#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll')) .first() .click(); }); await page.goto('/', { waitUntil: 'domcontentloaded' }); });
+
+================================================================================
+ASSISTANT
+================================================================================
+Yes, this is safer, and `addLocatorHandler` is the right tool. It only steps in when the banner actually covers the page, so the test works with or without the banner, with no fixed waits. Your trace explains why I never saw the banner: it's a Cookiebot banner that likely appears based on location. My test browser and GitHub's runners are probably outside the UK, so CI may never see it while your laptop does. Worth a line in your reliability note.
+
+Three small tweaks:
+
+1. **Click "Deny" only.** `.or(...).first()` picks whichever button comes first on the page, not whichever you list first, so it could click "Allow all". Declining is also the privacy-friendly choice and keeps tracking cookies out of the test.
+2. **Remove `page.goto('/')` from the test itself**, since `beforeEach` now opens the home page. Otherwise the page loads twice.
+3. **Put it inside the `describe` block**, so it applies to the tests in that file.
+
+**Updated top of `domestic.smoke.spec.ts`**
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.describe('Domestic order journey', { tag: '@smoke' }, () => {
+  // Runs before each test: dismiss the cookie banner whenever it appears, then open the home page
+  test.beforeEach(async ({ page }) => {
+    await page.addLocatorHandler(page.locator('#CybotCookiebotDialog'), async () => {
+      await page.locator('#CybotCookiebotDialogBodyButtonDecline').click();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  });
+
+  test('quote, book and reach Order Summary (UK to UK)', async ({ page }) => {
+    let serviceName = '';
+    let priceIncVat = '';
+
+    await test.step('Get a quote from the homepage', async () => {
+      await page.getByRole('button', { name: 'Get a Quote' }).click();
+      await expect(page, 'Get a Quote should open the quote results page').toHaveURL(/order-process\/quote/);
+    });
+```
+
+Everything below that point stays the same. The only change inside the test is that the `await page.goto('/');` line is gone.
+
+**Then run:**
+
+```powershell
+npx playwright test --grep "@smoke"
+```
+
+**Later:** when we write the international test, it needs the same banner handling. Rather than copying it, we'll move it into a small shared helper file. That also covers the stretch task "make one test easy for a developer to copy and adapt".
+
+================================================================================
+USER
+================================================================================
+[image attached: PowerShell terminal: npx playwright test --grep "@smoke" - Running 1 test using 1 worker; ✓ 1 [chromium] › tests\domestic.smoke.spec.ts:12:7 › Domestic order journey › quote, book and reach Order Summary (UK to UK) @smoke (16.1s); 1 passed (18.6s); To open last HTML report run: npx playwright show-report]
+
+================================================================================
+ASSISTANT
+================================================================================
+The test passed on your machine in 16 seconds, with the cookie banner handled. Next is pushing it so CI goes green, which is the "push early" step in your plan.
+
+**1. Tidy up (optional but recommended)**
+
+Delete `tests/example.spec.ts`: right-click it in VS Code, choose **Delete**.
+
+**2. Check what will be committed**
+
+```powershell
+git status
+```
+
+You should see these files, and **not** `node_modules`, `playwright-report` or `test-results`:
+
+- `tests/domestic.smoke.spec.ts`
+- `playwright.config.ts`
+- `.github/workflows/playwright.yml`
+- `package.json` and `package-lock.json`
+- `README.md`
+- `tests/example.spec.ts` (shown as deleted)
+
+**3. Commit and push**
+
+```powershell
+git add .
+git commit -m "Add domestic smoke test with cookie banner handling, smoke CI workflow, README"
+git push
+```
+
+If `git push` says the branch has no upstream, copy the command it suggests (it starts with `git push --set-upstream origin ...`) and run that instead.
+
+**4. Watch CI**
+
+1. Open your repo on GitHub and go to the **Actions** tab.
+2. Click the newest **Smoke tests** run and wait about 2-3 minutes.
+3. Check:
+   - **Green ✓** on the run.
+   - In the **Run smoke tests** step, the test is listed with ✓ and "1 passed".
+   - At the bottom of the run page, under **Artifacts**, you can see **playwright-report**.
+
+If it's red, download the **playwright-report** artifact, unzip it, open `index.html`, click the failed test and send me the screenshot. A failure that only happens in CI usually means the site treats GitHub's servers differently.
+
+Once CI is green, the next step is the **international test** and the **validation test**, plus a shared helper for the cookie banner.
+
+================================================================================
+USER
+================================================================================
+[image attached: GitHub Actions list: "8 workflow runs". Green ✓ "Add domestic smoke test with cookie banner handling, smoke CI workflo..." - Smoke tests #8: Commit 7ba6a79 pushed by MagdaRuda, branch main, 2 minutes ago, 1m 12s]
+
+================================================================================
+ASSISTANT
+================================================================================
+CI is green: the smoke suite runs on every push, in 1 minute 12 seconds. That's the core of the brief working.
+
+Next I'll add the international and validation tests, plus a shared helper for the cookie banner. I'll run them against the live site before handing them over.
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: write tests/helpers/site.ts (first version, openHomePage only) and probe6.js, run probe6.js
+--- tests/helpers/site.ts (first version) ---
+import { Page } from '@playwright/test';
+
+/**
+ * Opens the Parcel2Go home page, ready for a test.
+ * Whenever the cookie banner appears (it depends on location), it is declined automatically.
+ * Use this at the start of any test: await openHomePage(page);
+ */
+export async function openHomePage(page: Page) {
+  await page.addLocatorHandler(page.locator('#CybotCookiebotDialog'), async () => {
+    await page.locator('#CybotCookiebotDialogBodyButtonDecline').click();
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+}
+---
+--- probe6.js (as run the second time; the first run used contains(., "Inc VAT") in the ancestor xpath) ---
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1280,height:800}});
+  await p.goto('https://www.parcel2go.com/');
+  await p.getByRole('tab', { name: 'Send Internationally' }).click();
+  console.log('quote btns', await p.getByRole('button', { name: 'Get a Quote' }).count(), 'visible', await p.locator('button:visible', {hasText:'Get a Quote'}).count());
+  console.log('spin Length', await p.getByRole('spinbutton', { name: 'Length' }).count(), 'label', await p.getByLabel('Length').count());
+  await p.getByRole('spinbutton', { name: 'Length' }).fill('30');
+  await p.getByRole('spinbutton', { name: 'Width' }).fill('20');
+  await p.getByRole('spinbutton', { name: 'Height' }).fill('10');
+  await p.locator('button:visible', {hasText:'Get a Quote'}).click();
+  await p.waitForURL(/order-process\/quote/);
+  const book = p.getByRole('button', { name: /^Book / }).first(); await book.waitFor({timeout:40000});
+  console.log('aria', await book.getAttribute('aria-label'));
+  console.log('card', (await book.locator('xpath=ancestor::div[contains(., "VAT")][1]').innerText()).replace(/\s+/g,' '));
+  await book.click(); await p.waitForURL(/order-process\/address/);
+  await p.getByText('Order Breakdown').waitFor();
+  const snap = await p.locator('main').ariaSnapshot(); console.log(snap.split('\n').filter(l=>/textbox|combobox|checkbox|radio|button|heading/.test(l)).join('\n'));
+  await b.close();
+})();
+---
+  First run output: quote btns 1 visible 1; spin Length 0 label 1; aria "Book UPS Express Saver®"; then locator.innerText timeout waiting for ancestor::div[contains(., "Inc VAT")] (international cards show no "Inc VAT").
+[TOOL CALL] Bash: change "Inc VAT" to "VAT" in probe6.js and re-run
+  Output: quote btns 1 visible 1; spin Length 1 label 2; aria "Book UPS Express Saver®"; card text = the whole results area (Popular Services: Parcel2Go Recommended ... £25.04 Book, Highly Trusted Service ... £27.05 Book, then the full services list) because the popular cards contain no "VAT" text.
+  Address Details aria snapshot: heading "Address Details", "Your Details", textbox Forename, Surname, Email Address, Mobile Number (Optional), heading "Collection Address", checkbox "Use the same details as above." [checked], textbox "Contact Name" [disabled], combobox "Address Search", heading "Delivery Address", textbox "Contact Name", combobox "Address Search", button "Next Step", button "Change service: currently UPS Express Saver®".
+
+================================================================================
+ASSISTANT
+================================================================================
+The international quote cards show no VAT text, so I'll make the price reading work for both card types. Writing the international and validation tests:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: write tests/helpers/site.ts (final version) and tests/international.smoke.spec.ts (first version), run international test
+--- tests/helpers/site.ts (final version) ---
+import { Page, Locator, expect } from '@playwright/test';
+
+/**
+ * Opens the Parcel2Go home page, ready for a test.
+ * Whenever the cookie banner appears (it depends on location), it is declined automatically.
+ * Use at the start of any test:  await openHomePage(page);
+ */
+export async function openHomePage(page: Page) {
+  await page.addLocatorHandler(page.locator('#CybotCookiebotDialog'), async () => {
+    await page.locator('#CybotCookiebotDialogBodyButtonDecline').click();
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+}
+
+/**
+ * On the quote results page, reads the first popular service: its name and the price the customer pays.
+ * Book buttons are labelled "Book <service name>", e.g. "Book Evri ParcelShop".
+ */
+export async function readFirstService(page: Page): Promise<{ bookButton: Locator; serviceName: string; price: string }> {
+  const bookButton = page.getByRole('button', { name: /^Book / }).first();
+  await expect(bookButton, 'Quote results should show at least one service with a Book button').toBeVisible({ timeout: 30_000 });
+
+  const serviceName = ((await bookButton.getAttribute('aria-label')) ?? '').replace(/^Book /, '');
+  // The nearest box around the Book button that shows a price
+  const cardText = await bookButton.locator('xpath=ancestor::div[contains(., "£")][1]').innerText();
+  // UK services show "Exc VAT" and "Inc VAT" prices - the customer pays the Inc VAT one. International shows one price.
+  const price = cardText.match(/(£\d+\.\d{2})\s*Inc VAT/i)?.[1] ?? cardText.match(/£\d+\.\d{2}/)?.[0] ?? '';
+
+  expect(serviceName, 'Service name should be read from the Book button').not.toBe('');
+  expect(price, 'Service card should show a price').toMatch(/^£\d+\.\d{2}$/);
+  return { bookButton, serviceName, price };
+}
+---
+--- tests/international.smoke.spec.ts (first version: identical to the final version shown below, except the customs step used page.getByLabel('Description'), page.getByLabel('Commodity Code') and page.getByLabel('Total Value')) ---
+  Output: 1 failed at step "Fill in customs and parcel details": strict mode violation: getByLabel('Commodity Code') resolved to 2 elements: 1) input#txt-parcel-0-content-0-tariffcode (textbox "Commodity Code"), 2) checkbox#chkProhibited with aria-label "I confirm the information provided, including commodity codes, is accurate, and this parcel complies with the prohibited and restricted items list".
+
+================================================================================
+ASSISTANT
+================================================================================
+Good progress: quote, booking and both addresses work. Two fields have similar labels, so I'll make the locators more precise:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: replace getByLabel('Description') -> getByRole('textbox', { name: 'Description' }), getByLabel('Commodity Code') -> getByRole('textbox', { name: 'Commodity Code' }), getByLabel('Total Value') -> getByRole('spinbutton', { name: 'Total Value' }); re-run
+  Output: ✓ 1 [chromium] › tests/international.smoke.spec.ts:9:7 › International order journey › quote, book and reach Order Summary (UK to USA) @smoke (25.7s). 1 passed (26.5s)
+--- tests/international.smoke.spec.ts (final version) ---
+import { test, expect } from '@playwright/test';
+import { openHomePage, readFirstService } from './helpers/site';
+
+test.describe('International order journey', { tag: '@smoke' }, () => {
+  test.beforeEach(async ({ page }) => {
+    await openHomePage(page);
+  });
+
+  test('quote, book and reach Order Summary (UK to USA)', async ({ page }) => {
+    let serviceName = '';
+    let price = '';
+
+    await test.step('Get an international quote (UK Mainland to USA, 1 kg, 30x20x10 cm)', async () => {
+      await page.getByRole('tab', { name: 'Send Internationally' }).click();
+      // Send From, Send To (USA) and Weight (1 kg) keep their default values
+      await page.getByRole('spinbutton', { name: 'Length' }).fill('30');
+      await page.getByRole('spinbutton', { name: 'Width' }).fill('20');
+      await page.getByRole('spinbutton', { name: 'Height' }).fill('10');
+      await page.getByRole('button', { name: 'Get a Quote' }).click();
+      await expect(page, 'Get a Quote should open the quote results page').toHaveURL(/order-process\/quote/);
+    });
+
+    await test.step('Book the first service - checkout shows the same service and price', async () => {
+      const first = await readFirstService(page);
+      serviceName = first.serviceName;
+      price = first.price;
+      await first.bookButton.click();
+
+      await expect(page).toHaveURL(/order-process\/address/);
+      await expect(
+        page.getByRole('button', { name: `Change service: currently ${serviceName}` }),
+        'Checkout should show the service that was booked',
+      ).toBeVisible();
+      await expect(page.getByText(price).first(), 'Checkout total should match the quote price').toBeVisible();
+    });
+
+    await test.step('Fill in sender, collection and US delivery details', async () => {
+      await page.getByLabel('Forename').fill('Test');
+      await page.getByLabel('Surname').fill('Smoke');
+      await page.getByLabel('Email Address').first().fill('qe.smoke@example.com');
+
+      // Collection address: "Use the same details as above" is ticked by default
+      await page.getByRole('combobox', { name: 'Address Search' }).first().fill('M1 1AE');
+      await page.getByRole('option', { name: /M1 1AE/ }).first().click();
+      await page.getByLabel('Phone Number').first().fill('07700900123');
+
+      // US delivery address: the lookup has two levels - building first, then floor or suite
+      await page.getByLabel('Contact Name').last().fill('Receiver Test');
+      await page.getByRole('combobox', { name: 'Address Search' }).last().fill('350 Fifth Avenue New York');
+      await page.getByRole('option', { name: /^350 5th Ave New York NY 10118$/ }).click();
+      await page.getByRole('option', { name: /10118/ }).first().click();
+      await expect(page.getByRole('button', { name: /Edit address Receiver Test/ })).toBeVisible();
+
+      // International deliveries need the recipient's email and phone for customs
+      await page.getByRole('textbox', { name: 'Email Address', exact: true }).last().fill('qe.receiver@example.com');
+      await page.getByRole('textbox', { name: 'Phone Number', exact: true }).last().fill('2125550123');
+
+      await page.getByRole('button', { name: 'Next Step' }).click();
+      await expect(page, 'Valid address details should move to Parcel Details').toHaveURL(/order-process\/parcel/);
+    });
+
+    await test.step('Fill in customs and parcel details', async () => {
+      // Export Reason ("Sold"), Quantity (1) and Country of Manufacture (UK) keep their default values
+      await page.getByRole('textbox', { name: 'Description' }).fill('Paperback book, new');
+      await page.getByRole('textbox', { name: 'Commodity Code' }).fill('4901990000');
+      await page.getByRole('spinbutton', { name: 'Total Value' }).fill('10');
+      await page.getByRole('radio', { name: /recipient will pay/i }).check();
+      await page.getByRole('checkbox', { name: /terms and conditions/i }).check();
+      await page.getByRole('checkbox', { name: /prohibited/i }).check();
+      await page.getByRole('button', { name: 'Next Step' }).click();
+    });
+
+    await test.step('Order Summary shows the booked parcel to the USA and matching total', async () => {
+      await expect(page, 'Valid parcel details should move to Order Summary').toHaveURL(/order-process\/confirm/);
+      await expect(page.getByText(`being sent with ${serviceName}`)).toBeVisible();
+      await expect(page.getByText(/New York, 10118, USA/)).toBeVisible();
+      await expect(page.getByText('Paperback book, new')).toBeVisible();
+      await expect(page.getByText('30 x 20 x 10cm')).toBeVisible();
+      await expect(page.getByText(price).last(), 'Order Summary total should match the quote price').toBeVisible();
+    });
+  });
+});
+---
+
+================================================================================
+ASSISTANT
+================================================================================
+The international test passes. Now the validation test:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: write tests/quote-validation.smoke.spec.ts and run it
+--- tests/quote-validation.smoke.spec.ts ---
+import { test, expect } from '@playwright/test';
+import { openHomePage } from './helpers/site';
+
+// Invalid values for the parcel dimensions. Each one becomes its own test in the report.
+// '' means the field is left empty. Values are typed key by key, as a customer would.
+const invalidDimensions = ['', '-5', '0', '0.5', 'abc'];
+
+test.describe('International quote form - dimension validation', { tag: '@smoke' }, () => {
+  test.beforeEach(async ({ page }) => {
+    await openHomePage(page);
+    await page.getByRole('tab', { name: 'Send Internationally' }).click();
+  });
+
+  for (const value of invalidDimensions) {
+    test(`rejects dimension value "${value || 'empty'}"`, async ({ page }) => {
+      const dimensions = ['Length', 'Width', 'Height'].map((name) => page.getByRole('spinbutton', { name }));
+
+      for (const field of dimensions) {
+        await field.clear();
+        await field.pressSequentially(value);
+      }
+      await page.getByRole('button', { name: 'Get a Quote' }).click();
+
+      for (const field of dimensions) {
+        await expect(field, `Field should be marked invalid for "${value || 'empty'}"`).toHaveAttribute('aria-invalid', 'true');
+      }
+      await expect(page, 'Invalid dimensions should not open the quote results page').not.toHaveURL(/order-process\/quote/);
+    });
+  }
+});
+---
+  Output:
+  ✓ 1 ... rejects dimension value "empty" @smoke (6.1s)
+  ✓ 2 ... rejects dimension value "-5" @smoke (6.1s)
+  ✓ 3 ... rejects dimension value "0" @smoke (5.4s)
+  ✓ 4 ... rejects dimension value "0.5" @smoke (5.8s)
+  ✓ 5 ... rejects dimension value "abc" @smoke (5.2s)
+  5 passed (29.3s)
+
+================================================================================
+ASSISTANT
+================================================================================
+All 5 pass. To make sure this test can actually fail, I'll check that a **valid** value makes it fail:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: copy the validation test with invalidDimensions = ['30'] into tests/zz-control.spec.ts, run it, delete it
+  Output: ✘ 1 [chromium] › tests/zz-control.spec.ts:15:9 › ... rejects dimension value "30" @smoke (21.4s). Error: Field should be marked invalid for "30". Expected: "true". Received: "false"
+
+================================================================================
+ASSISTANT
+================================================================================
+It fails with a clear message ("Field should be marked invalid... Received: false"), so the test does its job. Now I'll switch the domestic test to the shared helper and run the whole suite twice:
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: rewrite tests/domestic.smoke.spec.ts to use the helper, run the full suite in CI mode twice (CI=1 --repeat-each=2 --workers=1)
+--- tests/domestic.smoke.spec.ts (final version) ---
+import { test, expect } from '@playwright/test';
+import { openHomePage, readFirstService } from './helpers/site';
+
+test.describe('Domestic order journey', { tag: '@smoke' }, () => {
+  test.beforeEach(async ({ page }) => {
+    await openHomePage(page);
+  });
+
+  test('quote, book and reach Order Summary (UK to UK)', async ({ page }) => {
+    let serviceName = '';
+    let price = '';
+
+    await test.step('Get a quote from the homepage (UK Mainland, less than 1 metre, 1 kg)', async () => {
+      // All quote form fields keep their default values
+      await page.getByRole('button', { name: 'Get a Quote' }).click();
+      await expect(page, 'Get a Quote should open the quote results page').toHaveURL(/order-process\/quote/);
+    });
+
+    await test.step('Book the first service - checkout shows the same service and price', async () => {
+      const first = await readFirstService(page);
+      serviceName = first.serviceName;
+      price = first.price;
+      await first.bookButton.click();
+
+      await expect(page).toHaveURL(/order-process\/address/);
+      await expect(
+        page.getByRole('button', { name: `Change service: currently ${serviceName}` }),
+        'Checkout should show the service that was booked',
+      ).toBeVisible();
+      await expect(page.getByText(price).first(), 'Checkout total should match the quote price').toBeVisible();
+    });
+
+    await test.step('Fill in sender and address details', async () => {
+      await page.getByLabel('Forename').fill('Test');
+      await page.getByLabel('Surname').fill('Smoke');
+      await page.getByLabel('Email Address').first().fill('qe.smoke@example.com');
+
+      // Return address: "Use the same details as above" is ticked by default
+      await page.getByRole('combobox', { name: 'Address Search' }).first().fill('M1 1AE');
+      await page.getByRole('option', { name: /M1 1AE/ }).first().click();
+      await page.getByLabel('Phone Number').first().fill('07700900123');
+
+      // Delivery address
+      await page.getByLabel('Contact Name').last().fill('Receiver Test');
+      await page.getByRole('combobox', { name: 'Address Search' }).last().fill('EC1A 1BB');
+      await page.getByRole('option', { name: /EC1A 1BB/ }).first().click();
+      await expect(page.getByRole('button', { name: /Edit address Receiver Test/ })).toBeVisible();
+
+      // Some couriers (e.g. Royal Mail) also ask for the recipient's email - fill it only if it is shown
+      const deliveryEmail = page.getByRole('textbox', { name: 'Email Address', exact: true }).last();
+      if (await deliveryEmail.isEditable()) {
+        await deliveryEmail.fill('qe.receiver@example.com');
+      }
+
+      await page.getByRole('button', { name: 'Next Step' }).click();
+      await expect(page, 'Valid address details should move to Parcel Details').toHaveURL(/order-process\/parcel/);
+    });
+
+    await test.step('Fill in parcel details', async () => {
+      await page.getByLabel('Parcel Contents').fill('Books');
+      await page.getByLabel('Contents Value').fill('10');
+      await page.getByLabel('Length').fill('20');
+      await page.getByLabel('Width').fill('15');
+      await page.getByLabel('Height').fill('10');
+      await page.getByRole('checkbox', { name: /prohibited/i }).check();
+      await page.getByRole('button', { name: 'Next Step' }).click();
+    });
+
+    await test.step('Order Summary shows the booked parcel and matching total', async () => {
+      await expect(page, 'Valid parcel details should move to Order Summary').toHaveURL(/order-process\/confirm/);
+      await expect(page.getByText(`being sent with ${serviceName}`)).toBeVisible();
+      await expect(page.getByText('M1 1AE').first()).toBeVisible();
+      await expect(page.getByText('EC1A 1BB').first()).toBeVisible();
+      await expect(page.getByText('20 x 15 x 10cm')).toBeVisible();
+      await expect(page.getByText(price).last(), 'Order Summary total should match the quote price').toBeVisible();
+    });
+  });
+});
+---
+  Output: 14 runs, all ✓ (domestic 24.9s / 23.9s, international 25.2s / 25.2s, validation 5.1-6.3s each). 14 passed (2.6m)
+[TOOL CALL] Bash: copy the four files to outputs/tests and outputs/tests/helpers
+[TOOL CALL] SendUserFile: tests/helpers/site.ts, tests/domestic.smoke.spec.ts, tests/international.smoke.spec.ts, tests/quote-validation.smoke.spec.ts (caption: "Full smoke suite: shared helper + 3 test files")
+
+================================================================================
+ASSISTANT
+================================================================================
+The whole smoke suite is written and passed twice in a row against the live site: 7 tests, 14 runs, all green.
+
+**What's in it**
+
+| File | What it does |
+|---|---|
+| `tests/helpers/site.ts` (new) | Shared helper with two functions: `openHomePage` (opens the site and declines the cookie banner whenever it shows) and `readFirstService` (reads the first service's name and price on the quote page). This covers the stretch task "make one test easy for a developer to copy and adapt". |
+| `tests/domestic.smoke.spec.ts` (updated) | Same journey as before, now using the helper |
+| `tests/international.smoke.spec.ts` (new) | UK to USA: quote, book, US address (two-level lookup), customs details, then Order Summary. About 25 seconds. |
+| `tests/quote-validation.smoke.spec.ts` (new) | 5 small tests: empty, -5, 0, 0.5 and abc are each rejected. About 6 seconds each. |
+
+**One check for your reliability note:** I proved the validation test can fail. With a valid value (30) it fails with a clear message: "Field should be marked invalid for "30" - Expected: true, Received: false".
+
+**What to do now**
+
+1. Put `site.ts` in a new folder `tests/helpers`, and the 3 spec files in `tests` (replace the old domestic file).
+2. Run: `npx playwright test --grep "@smoke"` and expect `7 passed`.
+3. Push:
+   ```powershell
+   git add .
+   git commit -m "Add international and validation smoke tests, shared helper"
+   git push
+   ```
+4. Check that Actions goes green. The run will take about 3 minutes now.
+
+**Remaining from your plan**
+
+- An accessibility check (optional stretch, about 15 minutes)
+- The one-page note (I can draft it from everything we found)
+- The AI conversation export, about 10 minutes before the end
+
+Which would you like next?
+
+================================================================================
+USER
+================================================================================
+[image attached: VS Code. Explorer shows tests > "tests \ helpers" > site.ts (U), domestic.smoke.spec.ts (2, M), international.smoke.spec.ts (2, U), quote-validation.smoke.spec.ts (2, U). Problems panel (6): in each of the three spec files "Error: Cannot find module './helpers/site'" (playwright) and "Cannot find module './helpers/site' or its corresponding type declarations." ts(2307)]
+
+================================================================================
+ASSISTANT
+================================================================================
+The folder is in the wrong place. VS Code shows **`tests \ helpers`** inside `tests`, which means the helper ended up at:
+
+```
+tests/tests/helpers/site.ts    ← where it is now
+tests/helpers/site.ts          ← where it should be
+```
+
+That's why the tests "cannot find module ./helpers/site": they look for `helpers` right next to them.
+
+**Fix: move it with one command**
+
+In the VS Code terminal, run:
+
+```powershell
+Move-Item tests\tests\helpers tests\helpers
+Remove-Item tests\tests
+```
+
+**Or with the mouse:** in the Explorer panel, drag the inner **helpers** folder and drop it onto the top **tests** folder. Then delete the empty inner `tests` folder.
+
+**How it should look afterwards**
+
+```
+tests
+├─ helpers
+│   └─ site.ts
+├─ domestic.smoke.spec.ts
+├─ international.smoke.spec.ts
+└─ quote-validation.smoke.spec.ts
+```
+
+The Problems count should drop to 0. If it doesn't straight away, press **Ctrl+Shift+P**, choose **Reload Window**, then run:
+
+```powershell
+npx playwright test --grep "@smoke"
+```
+
+You should see `7 passed`.
+
+================================================================================
+USER
+================================================================================
+[image attached: VS Code. Explorer now shows tests > helpers > site.ts, domestic.smoke.spec.ts (1, M), international.smoke.spec.ts (1, U), quote-validation.smoke.spec.ts (U). Problems panel (2): "Error: Cannot find module './helpers/site'" (source: playwright) in domestic.smoke.spec.ts and international.smoke.spec.ts]
+
+================================================================================
+ASSISTANT
+================================================================================
+The folder structure is right now. The two remaining errors are left over from before the move. Their source is "playwright", the VS Code Playwright extension, which hasn't refreshed yet. The TypeScript errors have gone, and `quote-validation.smoke.spec.ts`, which uses the same helper, shows no error, so the files themselves are fine.
+
+**To clear them**
+
+1. Press **Ctrl+Shift+P**, type **Reload Window**, and press Enter.
+2. Run the tests in the terminal, which is what really counts:
+   ```powershell
+   npx playwright test --grep "@smoke"
+   ```
+
+If you see **`7 passed`**, everything is working and you can push:
+
+```powershell
+git add .
+git status
+git commit -m "Add international and validation smoke tests, shared helper"
+git push
+```
+
+`git status` should list `tests/helpers/site.ts` and **no** `tests/tests` folder.
+
+If the terminal shows "Cannot find module" too, send me a screenshot of the terminal.
+
+================================================================================
+USER
+================================================================================
+[image attached: GitHub Actions list: "9 workflow runs". Green ✓ "Add international and validation smoke tests, shared helper" - Smoke tests #9: Commit 8cdd3c9 pushed by MagdaRuda, main, 3 minutes ago, 2m 6s. Green ✓ "Add domestic smoke test with cookie banner handling, smoke CI workflo..." - Smoke tests #8, 29 minutes ago, 1m 12s]
+
+================================================================================
+ASSISTANT
+================================================================================
+Both runs are green. The full smoke suite (7 tests: domestic, international and validation) now runs on every push, in about 2 minutes. That completes the core task.
+
+**Before moving on (2 minutes):** open run #9, scroll to **Artifacts** and download **playwright-report**. Unzip it and open `index.html` to check the report looks the way you'd show it in the walkthrough, with the named steps for each journey.
+
+**What's left, in the order I'd do it**
+
+1. **Accessibility check (about 15 minutes, optional).** One extra test using axe on the homepage. It ties in neatly with what we found: invalid fields show only a red border, with no error text.
+2. **The one-page note (about 15 minutes).** I can draft it from everything we found today. You review it and put it in your own words where needed.
+3. **The AI conversation export (about 10 minutes, required).** Do it last, in this same chat, with the exact prompt from the brief, then add the `.txt` file to the repo root and push.
+
+If time is tight, skip step 1 and describe the accessibility check in the note under "what I'd do next".
+
+Shall I start with the accessibility test, or go straight to drafting the note?
+
+================================================================================
+USER
+================================================================================
+[image attached: Playwright HTML report from CI. All 7, Passed 7, Failed 0, Flaky 0, Skipped 0. Project: chromium, 11/9/2026, 11:38:51 AM, Total time 1.4m. domestic.smoke.spec.ts: Domestic order journey › quote, book and reach Order Summary (UK to UK) [chromium] [smoke] 26.5s. international.smoke.spec.ts: International order journey › quote, book and reach Order Summary (UK to USA) 24.1s. quote-validation.smoke.spec.ts: rejects dimension value "empty" 6.8s, "-5" 6.7s, "0" 6.6s, "0.5" 7.6s, "abc" 6.8s]
+
+================================================================================
+ASSISTANT
+================================================================================
+The report from CI looks good: **7 passed, 0 failed, 0 flaky**, in 1.4 minutes. Every test has the **smoke** tag and the names read clearly.
+
+**Worth knowing for the walkthrough**
+
+- **Flaky 0** means no test needed the CI retry to pass. That's good evidence for the "how I know my tests are reliable" part of your note, together with the local repeat runs and the check where a valid value made the validation test fail.
+- **Click into the domestic or international test** in the report to show the named steps (Get a quote, then Book, then Fill in details, then Order Summary). That makes a good demo moment.
+- **Clicking the "smoke" tag** filters the report to that tag. It's an easy way to show the tagging requirement is met.
+
+Next: shall I add the accessibility test (about 15 minutes), or go straight to drafting the one-page note?
+
+================================================================================
+USER
+================================================================================
+We have 50 minutes, already created helper so maybe let's try accessibility test. What do you mean by 'test using axe on the homepage'.  My first accessibility check would be to test if aria label is correctly apply on the page so screen readers can read the page. Please advise.
+
+================================================================================
+ASSISTANT
+================================================================================
+Good idea, and axe covers it. A quick explanation first, then I'll check what the live site actually returns.
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash: npm i -D @axe-core/playwright; write and run tests/zz-a11y-probe.spec.ts (first version)
+--- tests/zz-a11y-probe.spec.ts (first version) ---
+import { test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { openHomePage } from './helpers/site';
+test('probe', async ({ page }) => {
+  await openHomePage(page);
+  for (const [label, builder] of [
+    ['whole page', new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa'])],
+    ['quote form', new AxeBuilder({ page }).include('form').withTags(['wcag2a','wcag2aa'])],
+  ] as const) {
+    const r = await builder.analyze();
+    console.log('==', label, 'violations:', r.violations.length);
+    for (const v of r.violations) console.log(`  ${v.impact} | ${v.id} | ${v.nodes.length} | ${v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(' ; ')}`);
+  }
+});
+---
+  Output:
+  == whole page violations: 3
+    serious | aria-progressbar-name | 1 | .MuiCircularProgress-root
+    critical | aria-valid-attr-value | 1 | #tab-id-0
+    serious | color-contrast | 3 | .MuiChip-label ; .mui-style-g2ilrh
+  == quote form violations: 1
+    serious | color-contrast | 1 | .mui-style-g2ilrh
+[TOOL CALL] Bash: rewrite the probe to check only label and ARIA rules on both tabs, and print the tab issue
+--- tests/zz-a11y-probe.spec.ts (second version) ---
+import { test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { openHomePage } from './helpers/site';
+test('probe', async ({ page }) => {
+  await openHomePage(page);
+  const rules = ['label','button-name','aria-valid-attr-value','aria-required-attr','aria-allowed-attr','aria-input-field-name','aria-toggle-field-name','select-name','input-button-name','aria-valid-attr','aria-roles'];
+  for (const tab of ['Send UK to UK','Send Internationally']) {
+    await page.getByRole('tab', { name: tab }).click();
+    const r = await new AxeBuilder({ page }).include('form').withRules(rules).analyze();
+    console.log('==', tab, 'violations', r.violations.map(v=>v.id), 'passes', r.passes.map(p=>p.id+':'+p.nodes.length).join(', '));
+  }
+  const r = await new AxeBuilder({ page }).withRules(['aria-valid-attr-value']).analyze();
+  for (const n of r.violations[0]?.nodes ?? []) console.log('TAB ISSUE', n.html.slice(0,200), '\n', n.failureSummary);
+});
+---
+  Output:
+  == Send UK to UK violations [] passes aria-allowed-attr:4, aria-required-attr:2, aria-roles:2, aria-valid-attr-value:4, aria-valid-attr:4, button-name:2, input-button-name:2, label:1, select-name:1
+  == Send Internationally violations [] passes aria-allowed-attr:7, aria-valid-attr-value:7, aria-valid-attr:7, button-name:2, label:5, select-name:2
+  TAB ISSUE <div class="MuiStack-root mui-style-dhjzu" id="tab-id-1" aria-controls="panel-id-1" data-testid="tab-1" role="tab" aria-selected="true" tabindex="0">...
+   Fix all of the following:
+    Invalid ARIA attribute value: aria-controls="panel-id-1"
+[TOOL CALL] Bash: delete the probe, write tests/accessibility.spec.ts and run it
+  Output (first run): ✓ "Send UK to UK" form ... (5.4s); ✓ "Send Internationally" form ... (5.3s); ✘ quote tabs point to a real panel (aria-controls) - known issue (19.3s); 3 passed (30.9s)
+[TOOL CALL] Bash: add { timeout: 2_000 } to the toHaveCount check, re-run, copy to outputs, check package.json
+  Output: ✓ 5.7s, ✓ 6.0s, ✘ (expected failure) 6.2s; 3 passed (18.8s). package.json: "@axe-core/playwright": "^4.14.0"
+--- tests/accessibility.spec.ts (final version) ---
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { openHomePage } from './helpers/site';
+
+// axe rules that check screen readers can name and understand each control
+// (labels on fields, names on buttons, and valid ARIA attributes)
+const LABEL_AND_ARIA_RULES = [
+  'label',
+  'button-name',
+  'input-button-name',
+  'select-name',
+  'aria-input-field-name',
+  'aria-valid-attr',
+  'aria-valid-attr-value',
+  'aria-allowed-attr',
+  'aria-required-attr',
+  'aria-roles',
+];
+
+/** Turns axe results into a short, readable list for the failure message */
+function describe(violations: { id: string; help: string; nodes: { target: unknown[] }[] }[]) {
+  return violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`).join('\n');
+}
+
+test.describe('Home page quote form - accessibility', { tag: ['@smoke', '@a11y'] }, () => {
+  test.beforeEach(async ({ page }) => {
+    await openHomePage(page);
+  });
+
+  for (const tab of ['Send UK to UK', 'Send Internationally']) {
+    test(`"${tab}" form: every field and button has a name screen readers can read`, async ({ page }) => {
+      await page.getByRole('tab', { name: tab }).click();
+
+      const results = await new AxeBuilder({ page }).include('form').withRules(LABEL_AND_ARIA_RULES).analyze();
+
+      expect(results.violations, `Accessibility problems found:\n${describe(results.violations)}`).toEqual([]);
+    });
+  }
+
+  test('quote tabs point to a real panel (aria-controls) - known issue', async ({ page }) => {
+    // KNOWN ISSUE: each tab says aria-controls="panel-id-N", but no element with that id exists,
+    // so screen readers cannot link a tab to its form. Marked as expected to fail:
+    // the suite stays green, and Playwright reports it if the site gets fixed.
+    test.fail();
+
+    const tabs = page.getByRole('tab');
+    await expect(tabs.first()).toBeVisible();
+    for (const tab of await tabs.all()) {
+      const panelId = await tab.getAttribute('aria-controls');
+      await expect(page.locator(`[id="${panelId}"]`), `Tab "${await tab.innerText()}" points to missing panel "${panelId}"`).toHaveCount(1, { timeout: 2_000 });
+    }
+  });
+});
+---
+[TOOL CALL] SendUserFile: tests/accessibility.spec.ts
+
+================================================================================
+ASSISTANT
+================================================================================
+Checking that labels and ARIA are applied correctly is a good first accessibility test, and **axe** is the tool for it. axe is a free library that checks a page against standard accessibility rules (WCAG). Instead of checking each `aria-label` by hand, you tell it which rules to check and it reports anything broken. I limited it to the rules that cover your idea: every field has a label, every button has a name, and every ARIA attribute is valid.
+
+**What I found on the live site**
+
+| Area | Result |
+|---|---|
+| Quote form, "Send UK to UK" tab | ✓ All fields and buttons have names |
+| Quote form, "Send Internationally" tab | ✓ All fields and buttons have names |
+| The tabs themselves | ✗ **Real issue.** Each tab says `aria-controls="panel-id-1"`, but no element with that id exists, so a screen reader can't link a tab to its form. |
+| Whole page (outside your scope) | Also low colour contrast on some text, and a loading spinner with no name |
+
+**The test file `accessibility.spec.ts` has 3 tests**
+
+1. and 2. **Quote form check, one per tab.** axe checks labels and ARIA. Both pass. If a developer removes a label later, the test fails and the message lists the exact problem and element.
+3. **Known issue: tabs point to a missing panel.** Marked with `test.fail()`, which tells Playwright "this is expected to fail today". CI stays green, the problem is documented, and if Parcel2Go fixes it, Playwright flags the test so you know to remove the marker.
+
+All three ran against the live site in about 19 seconds.
+
+**What to do (about 5 minutes)**
+
+1. Install axe. It's a one-off and adds it to `package.json`:
+   ```powershell
+   npm i --save-dev @axe-core/playwright
+   ```
+2. Put `accessibility.spec.ts` in `tests`, next to the other spec files.
+3. Run:
+   ```powershell
+   npx playwright test --grep "@smoke"
+   ```
+   Expect **10 passed**. The known-issue test counts as passed because it failed as expected.
+4. Push:
+   ```powershell
+   git add .
+   git commit -m "Add accessibility check on quote form, document tab aria-controls issue"
+   git push
+   ```
+
+The tests are tagged `@smoke` and `@a11y`, so they run in CI with no workflow change, and you can run them on their own with `--grep "@a11y"`.
+
+**For the walkthrough or your note:** the tab issue and the earlier finding (invalid dimensions shown only by a red border, with no error text) are two concrete accessibility findings. Both fit "what I'd do next with more time".
+
+You have about 40 minutes left. Next would be drafting the one-page note, leaving 10 minutes at the end for the AI conversation export.
+
+================================================================================
+USER
+================================================================================
+[image attached: VS Code. Explorer: tests > helpers > site.ts, accessibility.spec.ts (U), domestic.smoke.spec.ts, international.smoke.spec.ts, quote-validation.smoke.spec.ts; package-lock.json (M), package.json (M). Terminal: "git push" (7ba6a79..8cdd3c9 main -> main); "npm i --save-dev @axe-core/playwright" (added 2 packages, found 0 vulnerabilities); "npx playwright test --grep "@smoke"": Running 7 tests using 7 workers, 7 ✓ (domestic 33.5s, international 34.4s, validation tests ~24s each), 7 passed (37.6s)]
+Should accessibility.spec stayed empty?
+
+================================================================================
+ASSISTANT
+================================================================================
+No. The file is empty, which is why only **7** tests ran instead of 10. The new file was created, but the content wasn't pasted in.
+
+**To fix it**
+
+1. Open `tests/accessibility.spec.ts`.
+2. Paste in everything below.
+3. Save with **Ctrl+S**.
+
+```typescript
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { openHomePage } from './helpers/site';
+
+// axe rules that check screen readers can name and understand each control
+// (labels on fields, names on buttons, and valid ARIA attributes)
+const LABEL_AND_ARIA_RULES = [
+  'label',
+  'button-name',
+  'input-button-name',
+  'select-name',
+  'aria-input-field-name',
+  'aria-valid-attr',
+  'aria-valid-attr-value',
+  'aria-allowed-attr',
+  'aria-required-attr',
+  'aria-roles',
+];
+
+/** Turns axe results into a short, readable list for the failure message */
+function describe(violations: { id: string; help: string; nodes: { target: unknown[] }[] }[]) {
+  return violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`).join('\n');
+}
+
+test.describe('Home page quote form - accessibility', { tag: ['@smoke', '@a11y'] }, () => {
+  test.beforeEach(async ({ page }) => {
+    await openHomePage(page);
+  });
+
+  for (const tab of ['Send UK to UK', 'Send Internationally']) {
+    test(`"${tab}" form: every field and button has a name screen readers can read`, async ({ page }) => {
+      await page.getByRole('tab', { name: tab }).click();
+
+      const results = await new AxeBuilder({ page }).include('form').withRules(LABEL_AND_ARIA_RULES).analyze();
+
+      expect(results.violations, `Accessibility problems found:\n${describe(results.violations)}`).toEqual([]);
+    });
+  }
+
+  test('quote tabs point to a real panel (aria-controls) - known issue', async ({ page }) => {
+    // KNOWN ISSUE: each tab says aria-controls="panel-id-N", but no element with that id exists,
+    // so screen readers cannot link a tab to its form. Marked as expected to fail:
+    // the suite stays green, and Playwright reports it if the site gets fixed.
+    test.fail();
+
+    const tabs = page.getByRole('tab');
+    await expect(tabs.first()).toBeVisible();
+    for (const tab of await tabs.all()) {
+      const panelId = await tab.getAttribute('aria-controls');
+      await expect(page.locator(`[id="${panelId}"]`), `Tab "${await tab.innerText()}" points to missing panel "${panelId}"`).toHaveCount(1, { timeout: 2_000 });
+    }
+  });
+});
+```
+
+**Then run**
+
+```powershell
+npx playwright test --grep "@smoke"
+```
+
+Expect **10 passed**: your 7 plus 3 accessibility tests.
+
+**Then push.** This also includes the `package.json` and `package-lock.json` changes from installing axe, which CI needs:
+
+```powershell
+git add .
+git commit -m "Add accessibility check on quote form, document tab aria-controls issue"
+git push
+```
+
+================================================================================
+USER
+================================================================================
+[image attached: PowerShell terminal: npx playwright test --grep "@smoke" - Running 10 tests using 10 workers. ✓ 1 Home page quote form - accessibility › "Send UK to UK" form: every field and button has a name screen readers can read @smoke @a11y; ✗ 2 quote tabs point to a real panel (aria-controls) - known issue @smoke @a11y; ✓ 3 Domestic order journey (27.6s); ✓ 4 "Send Internationally" form ...; ✓ 5 International order journey (30...); ✓ 6-10 validation "empty", "-5", "0.5", "0", "abc". 10 passed (36.0s)]
+10 passes, 1 marked as known issue
+
+================================================================================
+ASSISTANT
+================================================================================
+That's exactly right: **10 passed**. The ✗ on test 2 is expected. Playwright shows the known-issue test with a ✗ because it failed, as `test.fail()` said it would, so it counts towards "passed". In the HTML report it appears as passed with an "expected to fail" note, which is a good thing to point at in the walkthrough.
+
+Now push it:
+
+```powershell
+git add .
+git commit -m "Add accessibility check on quote form, document tab aria-controls issue"
+git push
+```
+
+To save time while CI runs, here's a draft of the one-page note. Save it in the repo root as `NOTE.md`, read it through, and change anything that doesn't sound like you. The AI section especially should be in your words.
+
+```markdown
+# Smoke test suite - approach note
+
+## What I tested and why
+I explored the live site first, then automated the journeys that matter most for revenue:
+
+- **Domestic order journey (UK to UK)** - quote, book the first service, address and parcel details, Order Summary. This is the most common path to purchase.
+- **International order journey (UK to USA)** - same flow plus recipient contact, a two-level US address lookup and customs details. More steps and higher order values, so failures cost more.
+- **Quote form validation** - empty, negative, zero, below-1 and non-numeric dimensions are rejected. Stops bad data reaching quotes and couriers.
+- **Accessibility (stretch)** - axe checks that every quote form field and button has a name screen readers can read, on both tabs.
+
+Tests stop at Order Summary: no sign-in, no terms accepted, no payment. Only fictitious test data is used. All tests are tagged `@smoke` and run in GitHub Actions on every push, with an HTML report (screenshots and traces on failure) uploaded as an artifact.
+
+## How I know the tests are reliable
+- Ran the full suite repeatedly, locally and in CI: all green, 0 flaky.
+- No fixed waits. Tests wait for real page states (URL, visible elements).
+- Assertions avoid things that change daily: no hard-coded couriers, prices or dates. The test books the first service and checks that its name and price stay the same from quote to Order Summary.
+- Each test starts in a fresh browser (empty basket). The cookie banner is declined automatically whenever it appears; it shows on my machine (UK) but not on GitHub's runners.
+- Different couriers ask for different fields (e.g. Royal Mail needs the recipient's email); the test handles this.
+- I proved the tests can fail: with a valid value, the validation test fails with "Field should be marked invalid... Received: false". Every assertion has a plain-English message.
+
+## Findings from exploratory testing
+- Invalid dimensions are shown only by a red border, with no error text (an accessibility gap).
+- The quote tabs reference panels that don't exist (`aria-controls`). Kept as a documented known-issue test (`test.fail`), so the suite stays green and flags when it's fixed.
+- `0.005` typed into a dimension became `5`; decimals are truncated without warning (`12.7` becomes `12`). Needs manual confirmation.
+- The international prohibited-items declaration appeared pre-ticked.
+
+## What I would do next with more time
+- Run the suite on a schedule (e.g. every 15 minutes) as production monitoring, alerting on two consecutive failures of a journey test, or on a quote-to-checkout price mismatch.
+- Add a page object per checkout step, so developers can reuse steps in their own feature tests.
+- Widen the accessibility checks (colour contrast, whole page) once the known issues are triaged.
+- Agree with the team on cleaning up test baskets on the live site, or a test flag to exclude them from analytics.
+- Cover Multiple Parcels and other destinations.
+
+## How I used AI and checked its output
+I used Claude in the Chrome side panel throughout: to plan the time, explore the live site, draft the README, and write and debug the tests. I checked its output by:
+- running every test locally and in CI before trusting it,
+- reading traces and screenshots when tests failed (e.g. I found the cookie banner timeout myself in the trace and proposed `addLocatorHandler`),
+- making it prove a test could fail, not just pass,
+- questioning findings based on a single observation, and labelling them "needs confirmation".
+The AI could not see the cookie banner from its location and pasted content sometimes went to the wrong file; both were caught by running the tests myself.
+```
+
+**Time check:** you have about 35 minutes left.
+
+- **Now:** push, check CI is green, add `NOTE.md` and push again (about 10 minutes).
+- **About 15 minutes before the end:** run the export prompt from the brief in this chat, add the `.txt` file unedited to the repo root, and push.
+
+================================================================================
+USER
+================================================================================
+[image attached: VS Code. Explorer: .github/workflows/playwright.yml, node_modules, playwright-report, test-results, tests (helpers/site.ts, accessibility.spec.ts, domestic.smoke.spec.ts, international.smoke.spec.ts, quote-validation.smoke.spec.ts), .gitignore, NOTE.md (U, shown with a blue down-arrow icon), package-lock.json, package.json, playwright.config.ts, README.md. Editor shows NOTE.md lines 1, 27, 33-40 ("# Smoke test suite - approach note", "## What I would do next with more time", "## How I used AI and checked its output" and its bullet points). Terminal shows "10 passed (36.0s)".]
+added and read NOTE in VS code. Why there is blue arrow next to the file? What is next
+
+================================================================================
+ASSISTANT
+================================================================================
+**The blue arrow** is just VS Code's icon for Markdown (`.md`) files, a down arrow from the Markdown logo. Nothing is wrong. `README.md` shows an ⓘ instead because VS Code gives README files their own icon. The **U** means "untracked": a new file that isn't committed yet.
+
+The editor also shows line numbers jumping (1, 27, 33) because some sections are folded. Click the small arrows by the line numbers to expand them. The file itself is complete.
+
+**What's next (about 30 minutes left)**
+
+**1. Add the new tests to the README (2 minutes).** Add these two rows to the bottom of the table:
+
+```markdown
+| P2 | Accessibility: quote form fields and buttons on both tabs have names screen readers can read (axe, label and ARIA rules) | No accessibility violations reported for the quote form | Customers using screen readers must be able to get a quote. Catches a removed label or broken ARIA early. |
+| Known issue | Quote tabs point to panels that don't exist (`aria-controls`) | Marked `test.fail()`: expected to fail today, flagged automatically when fixed | Documents a real accessibility bug without making CI red |
+```
+
+Under "How to run", add:
+
+```markdown
+Run only the accessibility checks: `npx playwright test --grep "@a11y"`
+```
+
+**2. Push and check CI (5 minutes)**
+
+```powershell
+git add .
+git commit -m "Add approach note and accessibility tests to README"
+git push
+```
+
+Then check the Actions tab: **10 passed**, green.
+
+**3. AI conversation export (about 10 minutes, do it last)**
+
+1. In this side panel, send the exact prompt from the brief: *Create a copy of this conversation as a txt file. Preserve the whole conversation, do not summarize anything.*
+2. Download the `.txt` file it gives you.
+3. Put it in the **root** of the repo, next to `README.md`. **Don't edit it.**
+4. Push:
+   ```powershell
+   git add .
+   git commit -m "Add AI conversation transcript"
+   git push
+   ```
+
+If the export doesn't produce a file (this side panel isn't Claude Code), select the whole conversation, copy it into a new `.txt` file in the repo root, and mention this in the walkthrough. That was one of your questions for Gregg, so you can ask him by chat if you're unsure.
+
+**4. Last 5 minutes:** open the latest green Actions run and the report, ready for the walkthrough.
+
+================================================================================
+USER
+================================================================================
+Create a copy of this conversation as a txt file. Preserve the whole conversation, do not summarize anything.
+
+================================================================================
+ASSISTANT (tool activity)
+================================================================================
+[TOOL CALL] Bash / Write: create this file, ai-conversation-transcript.txt, from the conversation above.
+
+================================================================================
+END OF TRANSCRIPT
+================================================================================

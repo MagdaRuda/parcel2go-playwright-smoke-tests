@@ -1,56 +1,20 @@
-# Quality Engineer assessment - starter repository
-
-Playwright is installed and configured to run against the live site
-(`https://www.parcel2go.com/`). There is one example test in `tests/`.
-
-## Prerequisites
-
-- Node.js 20 or later
-- Git, with access to push to this repository
-
-## Run the tests locally
-
-```bash
-npm ci
-npx playwright install --with-deps chromium
-npm test
-```
-
-Open the HTML report from the last run:
-
-```bash
-npm run report
-```
-
-Run with a visible browser:
-
-```bash
-npm run test:headed
-```
-
-To point the tests at a different environment, set `BASE_URL`:
-
-```bash
-BASE_URL=https://example.test/ npm test
-```
-
-## Project layout
-
-| Path | Purpose |
-| --- | --- |
-| `playwright.config.ts` | Playwright configuration (base URL, browser, reporter) |
-| `tests/` | Test files (`*.spec.ts`) |
-| `.github/workflows/playwright.yml` | GitHub Actions workflow (empty) |
-
-## Scope
-
-Tests run against the live site, so keep them to public pages that don't need you to sign in. Automated sign-in may be blocked by the site's security rules. Do not book or pay for anything.
-
-Environment check - Magda
-
 # Parcel2Go - Smoke Tests
 
 Playwright (TypeScript) smoke tests for the key customer journeys on the live Parcel2Go site, run automatically in GitHub Actions on every push.
+
+## My contribution
+
+I designed and built this test suite from the starter repository, which contained Playwright and a single example test.
+
+- **Test strategy:** I chose the scenarios by risk and customer impact and prioritised them P1 and P2. The P1 tests cover the domestic and international order journeys. The P2 tests cover input validation and accessibility.
+- **End-to-end journeys:** I wrote `domestic.smoke.spec.ts` (UK to UK) and `international.smoke.spec.ts` (UK to USA, including customs details). Each one runs from quote to booking to Order Summary, and checks that the courier and price stay consistent across every step.
+- **Data-driven validation:** `quote-validation.smoke.spec.ts` runs one test against five invalid dimension values (empty, -5, 0, 0.5, abc).
+- **Accessibility checks:** `accessibility.spec.ts` uses axe to check that quote form fields and buttons on both tabs have names screen readers can read.
+- **Known issue handling:** I documented a real `aria-controls` bug with `test.fail()`, so it is flagged automatically when fixed and does not turn CI red.
+- **Safe testing on a live site:** I used only fictitious test data and stopped every journey at Order Summary, with no sign-in, accepted terms or payment.
+- **Reliable tests:** I avoided checking things that change often on the live site (delivery dates, specific couriers and prices, upsells), and made each test independent with a fresh browser and cookie banner handling.
+- **CI:** I set up the GitHub Actions workflow to run the suite on every push and upload the HTML report, with traces and screenshots for failures, as a downloadable artifact.
+- **Exploratory testing:** I recorded my manual findings (see "Known observations" below) separately from the automated checks.
 
 ## Smoke tests
 
@@ -74,15 +38,45 @@ Playwright (TypeScript) smoke tests for the key customer journeys on the live Pa
 | P2 | Accessibility: quote form fields and buttons on both tabs have names screen readers can read (axe, label and ARIA rules) | No accessibility violations reported for the quote form | Customers using screen readers must be able to get a quote. Catches a removed label or broken ARIA early. |
 | Known issue | Quote tabs point to panels that don't exist (`aria-controls`) | Marked `test.fail()`: expected to fail today, flagged automatically when fixed | Documents a real accessibility bug without making CI red |
 
+## Prerequisites
+
+- Node.js 20 or later
+- Git, with access to push to this repository
+
 ## How to run
 
 ```bash
 npm ci
-npx playwright install chromium
+npx playwright install --with-deps chromium
 npx playwright test --grep @smoke
 npx playwright show-report
 ```
-Run only the accessibility checks: `npx playwright test --grep "@a11y"`
+
+Run only the accessibility checks:
+
+```bash
+npx playwright test --grep "@a11y"
+```
+
+Run with a visible browser:
+
+```bash
+npm run test:headed
+```
+
+To point the tests at a different environment, set `BASE_URL`:
+
+```bash
+BASE_URL=https://example.test/ npm test
+```
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `playwright.config.ts` | Playwright configuration (base URL, browser, reporter) |
+| `tests/` | Test files (`*.spec.ts`) |
+| `.github/workflows/playwright.yml` | GitHub Actions workflow that runs the smoke suite on every push |
 
 ## CI
 
